@@ -138,7 +138,7 @@ nbpml <- function(dependent_variable,
   d <- log_distance(d, distance)
 
   # Transforming data, renaming dependent variable -----------------------------
-  d <- rename(d, y_nbpml = !!sym(dependent_variable))
+  names(d)[match(dependent_variable, names(d))] <- "y_nbpml"
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {

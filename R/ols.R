@@ -178,15 +178,6 @@ ols <- function(dependent_variable,
   stopifnot(is.character(income_origin), income_origin %in% colnames(data), length(income_origin) == 1)
   stopifnot(is.character(income_destination), income_destination %in% colnames(data), length(income_destination) == 1)
 
-  valid_origin <- data %>%
-    select(code_origin) %>%
-    distinct() %>%
-    as_vector()
-  valid_destination <- data %>%
-    select(code_destination) %>%
-    distinct() %>%
-    as_vector()
-
   stopifnot(is.character(code_origin), code_origin %in% colnames(data), length(code_origin) == 1)
   stopifnot(is.character(code_destination), code_destination %in% colnames(data), length(code_destination) == 1)
 
@@ -194,33 +185,22 @@ ols <- function(dependent_variable,
   d <- discard_unusable(data, c(distance, dependent_variable))
 
   # Transforming data, logging distances ---------------------------------------
-  d <- log_distance(d, distance)
+  d <- .gravity_table(log_distance(d, distance))
 
   # Income elasticities --------------------------------------------------------
   if (uie == TRUE) {
     # Transforming data, logging flows -----------------------------------------
-    d <- d %>%
-      mutate(
-        y_log_ols = log(
-          !!sym(dependent_variable) / (!!sym(income_origin) * !!sym(income_destination))
-        )
-      ) %>%
-      select(
-        !!sym("y_log_ols"), !!sym("dist_log"), !!sym("additional_regressors")
-      )
+    d$y_log_ols <- log(d[[dependent_variable]] / (d[[income_origin]] * d[[income_destination]]))
+    d <- d[, unique(c("y_log_ols", "dist_log", additional_regressors)), with = FALSE]
   }
 
   if (uie == FALSE) {
     # Transforming data, logging flows -----------------------------------------
-    d <- d %>%
-      mutate(
-        y_log_ols = log(!!sym(dependent_variable)),
-        inc_o_log = log(!!sym(income_origin)),
-        inc_d_log = log(!!sym(income_destination))
-      ) %>%
-      select(
-        !!sym("y_log_ols"), !!sym("inc_o_log"), !!sym("inc_d_log"), !!sym("dist_log"), !!sym("additional_regressors")
-      )
+    d$y_log_ols <- log(d[[dependent_variable]])
+    d$inc_o_log <- log(d[[income_origin]])
+    d$inc_d_log <- log(d[[income_destination]])
+    d <- d[, unique(c("y_log_ols", "inc_o_log", "inc_d_log", "dist_log",
+                      additional_regressors)), with = FALSE]
   }
 
 

@@ -141,7 +141,7 @@ ppml <- function(dependent_variable,
   d <- log_distance(d, distance)
 
   # Transforming data, renaming dependent variable -----------------------------
-  d <- rename(d, y_ppml = !!sym(dependent_variable))
+  names(d)[match(dependent_variable, names(d))] <- "y_ppml"
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {

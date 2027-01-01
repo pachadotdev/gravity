@@ -153,121 +153,50 @@ tetrads <- function(dependent_variable,
   stopifnot(is.character(code_origin), code_origin %in% colnames(data), length(code_origin) == 1)
   stopifnot(is.character(code_destination), code_destination %in% colnames(data), length(code_destination) == 1)
 
-  valid_origin <- data %>%
-    select(code_origin) %>%
-    distinct() %>%
-    as_vector()
-  valid_destination <- data %>%
-    select(code_destination) %>%
-    distinct() %>%
-    as_vector()
+  valid_origin <- unique(data[[code_origin]])
+  valid_destination <- unique(data[[code_destination]])
 
   stopifnot(is.character(filter_origin), filter_origin %in% valid_origin, length(filter_origin) == 1)
   stopifnot(is.character(filter_destination), filter_destination %in% valid_destination, length(filter_destination) == 1)
 
   # Discarding unusable observations -------------------------------------------
-  d <- discard_unusable(data, c(distance, dependent_variable))
+  d <- .gravity_table(discard_unusable(data, c(distance, dependent_variable)))
 
   # Transforming data, logging distances ---------------------------------------
   d <- log_distance(d, distance)
 
   # Transforming data, logging flows -------------------------------------------
-  d <- d %>%
-    mutate(
-      y_log_tetrads = log(!!sym(dependent_variable))
-    )
+  d[, y_log_tetrads := log(get(dependent_variable))]
 
   # Truncating dataset to reference importer and exporter partners -------------
-  d2_filter_d <- d %>%
-    filter_at(
-      vars(!!sym(code_destination)),
-      any_vars(. == filter_destination)
-    ) %>%
-    select(!!sym(code_origin)) %>%
-    distinct() %>%
-    as_vector()
-
-  d2 <- d %>%
-    filter_at(vars(!!sym(code_origin)), any_vars(. %in% d2_filter_d))
-
-  d2_filter_o <- d2 %>%
-    filter_at(vars(!!sym(code_origin)), any_vars(. == filter_origin)) %>%
-    select(!!sym(code_destination)) %>%
-    distinct() %>%
-    as_vector()
-
-  d2 <- d2 %>%
-    filter_at(vars(!!sym(code_destination)), any_vars(. %in% d2_filter_o))
+  d2_filter_d <- unique(d[get(code_destination) == filter_destination, get(code_origin)])
+  d2 <- d[get(code_origin) %in% d2_filter_d]
+  d2_filter_o <- unique(d2[get(code_origin) == filter_origin, get(code_destination)])
+  d2 <- d2[get(code_destination) %in% d2_filter_o]
 
   # Taking ratios, ratk --------------------------------------------------------
-  d2 <- left_join(
-    d2,
-    d2 %>%
-      filter_at(
-        vars(!!sym(code_destination)),
-        any_vars(. == filter_destination)
-      ) %>%
-      select(
-        !!sym(code_origin),
-        y_log_tetrads_d = !!sym("y_log_tetrads"), dist_log_d = !!sym("dist_log")
-      ),
-    by = code_origin
-  ) %>%
-    mutate(
-      lxinratk = !!sym("y_log_tetrads") - !!sym("y_log_tetrads_d"),
-      ldistratk = !!sym("dist_log") - !!sym("dist_log_d")
-    ) %>%
-    select(-!!sym("y_log_tetrads_d"), -!!sym("dist_log_d"))
-
-  # Taking ratios, ratk, for the other independent variables -------------------
-  d2 <- d2 %>%
-    select(c(!!sym(code_origin), !!sym(code_destination), !!sym(distance), !!!syms(additional_regressors))) %>%
-    gather(!!sym("key"), !!sym("value"), -!!sym(code_origin), -!!sym(code_destination)) %>%
-    left_join(
-      d2 %>%
-        filter_at(vars(!!sym(code_destination)), any_vars(. == filter_destination)) %>%
-        select(c(!!sym(code_origin), !!sym(distance), !!!syms(additional_regressors))) %>%
-        gather(!!sym("key"), !!sym("value"), -!!sym(code_origin)),
-      by = c(code_origin, "key")
-    ) %>%
-    mutate(value = !!sym("value.x") - !!sym("value.y")) %>%
-    select(c(!!sym(code_origin), !!sym(code_destination), "key", "value")) %>%
-    spread(!!sym("key"), !!sym("value")) %>%
-    left_join(d2 %>% select(-one_of(distance, additional_regressors)), by = c(code_origin, code_destination))
-
-  # Taking the ratio of ratios, rat --------------------------------------------
-  d2 <- left_join(
-    d2,
-    d2 %>%
-      filter_at(vars(!!sym(code_origin)), any_vars(. == filter_origin)) %>%
-      select(!!sym(code_destination), lxinratk_o = !!sym("lxinratk"), ldistratk_o = !!sym("ldistratk")),
-    by = code_destination
-  ) %>%
-    mutate(
-      y_log_rat = !!sym("lxinratk") - !!sym("lxinratk_o"),
-      dist_log_rat = !!sym("ldistratk") - !!sym("ldistratk_o")
-    ) %>%
-    select(-!!sym("lxinratk_o"), -!!sym("ldistratk_o"))
-
-  # Taking the ratio of ratios, rat, for the other independent variables -------
-  d2 <- d2 %>%
-    select(c(!!sym(code_origin), !!sym(code_destination), !!sym(distance), !!!syms(additional_regressors))) %>%
-    gather(!!sym("key"), !!sym("value"), -!!sym(code_origin), -!!sym(code_destination)) %>%
-    left_join(
-      d2 %>%
-        filter_at(vars(!!sym(code_origin)), any_vars(. == filter_origin)) %>%
-        select(c(!!sym(code_destination), additional_regressors)) %>%
-        gather(!!sym("key"), !!sym("value"), -!!sym(code_destination)),
-      by = c(code_destination, "key")
-    ) %>%
-    mutate(
-      key = paste0(!!sym("key"), "_rat"),
-      value = !!sym("value.x") - !!sym("value.y")
-    ) %>%
-    select(c(!!sym(code_origin), !!sym(code_destination), "key", "value")) %>%
-    spread(!!sym("key"), !!sym("value")) %>%
-    left_join(d2 %>% select(-one_of(distance, additional_regressors)), by = c(code_origin, code_destination)) %>%
-    select(ends_with("_rat"), !!sym(code_origin), !!sym(code_destination))
+  ids <- c(code_origin, code_destination)
+  if (anyDuplicated(d2[, ids, with = FALSE])) {
+    stop("Duplicate combinations of identifiers and variable names")
+  }
+  variables <- unique(c("y_log_tetrads", "dist_log", additional_regressors))
+  ref_d <- data.table::copy(d2[get(code_destination) == filter_destination,
+                                c(code_origin, variables), with = FALSE])
+  data.table::setnames(ref_d, variables, paste0(variables, "__ref_d"))
+  d2 <- .gravity_join(d2, ref_d, code_origin)
+  for (v in variables) {
+    d2[, (v) := get(v) - get(paste0(v, "__ref_d"))]
+  }
+  ref_o <- data.table::copy(d2[get(code_origin) == filter_origin,
+                                c(code_destination, variables), with = FALSE])
+  data.table::setnames(ref_o, variables, paste0(variables, "__ref_o"))
+  d2 <- .gravity_join(d2, ref_o, code_destination)
+  for (v in variables) {
+    result <- if (v == "y_log_tetrads") "y_log_rat" else paste0(v, "_rat")
+    d2[, (result) := get(v) - get(paste0(v, "__ref_o"))]
+  }
+  data.table::setorderv(d2, ids)
+  d2 <- d2[, c("y_log_rat", "dist_log_rat", paste0(additional_regressors, "_rat"), ids), with = FALSE]
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {
@@ -288,7 +217,7 @@ tetrads <- function(dependent_variable,
   # Multiway Variance-Covariance -----------------------------------------------
   if (multiway == TRUE) {
     # two-way clustering by exporter and importer (Cameron, Gelbach and Miller 2011)
-    clusters <- as.data.frame(d2[, c(code_origin, code_destination)])
+    clusters <- as.data.frame(d2[, c(code_origin, code_destination), with = FALSE])
     if (!is.null(model_tetrads$na.action)) {
       clusters <- clusters[-model_tetrads$na.action, , drop = FALSE]
     }

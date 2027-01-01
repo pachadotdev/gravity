@@ -157,15 +157,6 @@ fixed_effects <- function(dependent_variable,
     stopifnot(is.character(additional_regressors), all(additional_regressors %in% colnames(data)))
   }
 
-  valid_origin <- data %>%
-    select(code_origin) %>%
-    distinct() %>%
-    as_vector()
-  valid_destination <- data %>%
-    select(code_destination) %>%
-    distinct() %>%
-    as_vector()
-
   stopifnot(is.character(code_origin), code_origin %in% colnames(data), length(code_origin) == 1)
   stopifnot(is.character(code_destination), code_destination %in% colnames(data), length(code_destination) == 1)
 
@@ -173,8 +164,8 @@ fixed_effects <- function(dependent_variable,
   d <- discard_unusable(data, c(distance, dependent_variable))
 
   # Transforming data, logging distance and flow ----------------------------
-  d <- log_distance(d, distance) %>%
-    mutate(y_log_fe = log(!!sym(dependent_variable)))
+  d <- log_distance(d, distance)
+  d$y_log_fe <- log(d[[dependent_variable]])
 
   # Model -------------------------------------------------------------------
   if (!is.null(additional_regressors)) {

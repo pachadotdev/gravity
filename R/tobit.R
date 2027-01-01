@@ -159,20 +159,8 @@ tobit <- function(dependent_variable,
   d <- log_distance(d, distance)
 
   # Transforming data, logging flows -------------------------------------------
-  d <- d %>%
-    rowwise() %>%
-    mutate(
-      y_cens_log_tobit = log(
-        sum(
-          !!sym(dependent_variable),
-          added_constant,
-          na.rm = TRUE
-        )
-      )
-    ) %>%
-    ungroup()
-
-  ypc_log_min <- min(d %>% select(!!sym("y_cens_log_tobit")), na.rm = TRUE)
+  d$y_cens_log_tobit <- log(rowSums(cbind(d[[dependent_variable]], added_constant), na.rm = TRUE))
+  ypc_log_min <- min(d$y_cens_log_tobit, na.rm = TRUE)
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {

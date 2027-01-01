@@ -136,54 +136,28 @@ ek_tobit <- function(dependent_variable,
     stopifnot(is.character(additional_regressors), all(additional_regressors %in% colnames(data)))
   }
 
-  valid_destination <- data %>%
-    select(code_destination) %>%
-    distinct() %>%
-    as_vector()
-
   stopifnot(is.character(code_destination), code_destination %in% colnames(data), length(code_destination) == 1)
 
   # Discarding unusable observations -------------------------------------------
-  d <- discard_unusable(data, distance)
+  d <- .gravity_table(discard_unusable(data, distance))
 
   # Transforming data, logging distances ---------------------------------------
   d <- log_distance(d, distance)
 
   # Transforming data, logging flows -------------------------------------------
-  d <- d %>%
-    mutate(
-      y_log_ek = ifelse(
-        !!sym(dependent_variable) > 0,
-        log(!!sym(dependent_variable)), NA
-      )
-    )
+  d[, y_log_ek := ifelse(get(dependent_variable) > 0, log(get(dependent_variable)), NA)]
 
   # Minimum flows -----------------------------------------------------------
-  d <- d %>%
-    group_by(!!sym(code_destination)) %>%
-    mutate(
-      exportmin = min(!!sym("y_log_ek"), na.rm = TRUE)
-    )
+  d[, exportmin := min(y_log_ek, na.rm = TRUE), by = code_destination]
 
   # Transforming censored variables -----------------------------------------
-  d <- d %>%
-    mutate(
-      flows_ek1 = ifelse(!!sym(dependent_variable) > 0, !!sym("y_log_ek"), -Inf)
-    ) %>%
-    mutate(
-      flows_ek2 = ifelse(!!sym(dependent_variable) > 0, !!sym("flows_ek1"), !!sym("exportmin"))
-    ) %>%
-    ungroup()
+  d[, flows_ek1 := ifelse(get(dependent_variable) > 0, y_log_ek, -Inf)]
+  d[, flows_ek2 := ifelse(get(dependent_variable) > 0, flows_ek1, exportmin)]
 
   # Response variable -------------------------------------------------------
-  f1 <- d %>%
-    select(!!sym("flows_ek1")) %>%
-    as_vector()
-  f2 <- d %>%
-    select(!!sym("flows_ek2")) %>%
-    as_vector()
-
-  y_cens_log_ek <- survival::Surv(f1, f2, type = "interval2") %>% as_vector()
+  f1 <- d[["flows_ek1"]]
+  f2 <- d[["flows_ek2"]]
+  y_cens_log_ek <- survival::Surv(f1, f2, type = "interval2")
 
   # Model -------------------------------------------------------------------
   if (!is.null(additional_regressors)) {

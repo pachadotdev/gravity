@@ -27,7 +27,7 @@ Authors@R: c(
     comment = "sent us different suggestions and bug reports"),
   person(" Charles ", "Coverdale",
     role = c("ctb"),
-    comment = "fixed tetrads estimation ignoring robust variance-covariance"),
+    comment = "fixed tetrads estimation ignoring robust variance-covariance")
   )
 Description: A wrapper of different standard estimation methods for gravity models. 
   This package provides estimation methods for log-log models and multiplicative models.
@@ -42,12 +42,7 @@ Imports:
     censReg,
     survival,
     multiwayvcov,
-    tibble,
-    magrittr,
-    dplyr,
-    tidyr,
-    purrr,
-    rlang,
+    data.table,
     Rdpack,
     utils
 RdMacros: Rdpack
@@ -59,5 +54,6 @@ RoxygenNote: 7.3.2
 Suggests: knitr,
   rmarkdown,
   testthat,
+  dplyr,
   broom
 VignetteBuilder: knitr

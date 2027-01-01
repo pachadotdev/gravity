@@ -156,15 +156,6 @@ sils <- function(dependent_variable,
   stopifnot(is.character(income_origin), income_origin %in% colnames(data), length(income_origin) == 1)
   stopifnot(is.character(income_destination), income_destination %in% colnames(data), length(income_destination) == 1)
 
-  valid_origin <- data %>%
-    select(code_origin) %>%
-    distinct() %>%
-    as_vector()
-  valid_destination <- data %>%
-    select(code_destination) %>%
-    distinct() %>%
-    as_vector()
-
   stopifnot(is.character(code_origin), code_origin %in% colnames(data), length(code_origin) == 1)
   stopifnot(is.character(code_destination), code_destination %in% colnames(data), length(code_destination) == 1)
 
@@ -173,17 +164,13 @@ sils <- function(dependent_variable,
   stopifnot(decimal_places >= 1)
 
   # Discarding unusable observations ----------------------------------------
-  d <- discard_unusable(data, c(distance, dependent_variable))
+  d <- .gravity_table(discard_unusable(data, c(distance, dependent_variable)))
 
   # Transforming data, logging distances ---------------------------------------
   d <- log_distance(d, distance)
 
   # Setting starting values for the first iteration ----------------------------
-  d <- d %>%
-    mutate(
-      P_i = 1,
-      P_j = 1
-    )
+  d[, `:=`(P_i = 1, P_j = 1)]
 
   loop <- 0
   dec_point <- 1 * 10^-decimal_places
@@ -222,49 +209,27 @@ sils <- function(dependent_variable,
     # Updating transaction costs -----------------------------------------------
     costs <- data.frame(matrix(nrow = nrow(d), ncol = length(additional_regressors)))
     for (j in seq_len(length(additional_regressors))) {
-      costs[, j] <- beta[j] * d[additional_regressors[j]][, 1]
+      costs[, j] <- beta[j] * d[[additional_regressors[j]]]
     }
     costs <- apply(X = costs, MARGIN = 1, FUN = sum)
 
-    d <- d %>%
-      ungroup() %>%
-      mutate(
-        bd = beta_distance,
-        co = costs,
-        t_ij = exp(!!sym("bd") * !!sym("dist_log") + !!sym("co"))
-      )
+    d[, t_ij := exp(beta_distance * dist_log + costs)]
 
     # Contraction mapping ------------------------------------------------------
-    d <- d %>%
-      mutate(
-        P_j_old = 0,
-        P_i_old = 0
-      )
+    d[, `:=`(P_j_old = 0, P_i_old = 0)]
 
     j <- 1
 
     while (j <= maxloop &
       sum(abs(d$P_j - d$P_j_old)) > dec_point &
       sum(abs(d$P_i - d$P_i_old)) > dec_point) {
-      d <- d %>%
-        mutate(
-          P_j_old = !!sym("P_j"),
-          P_i_old = !!sym("P_i")
-        )
+      d[, `:=`(P_j_old = P_j, P_i_old = P_i)]
 
       # Inward MR --------------------------------------------------------------
-      d <- d %>%
-        group_by(!!sym(code_destination)) %>%
-        mutate(
-          P_j = sum(!!sym("t_ij") * !!sym(income_origin) / !!sym("P_i"))
-        )
+      d[, P_j := sum(t_ij * get(income_origin) / P_i), by = code_destination]
 
       # Outward MR -------------------------------------------------------------
-      d <- d %>%
-        group_by(!!sym(code_origin)) %>%
-        mutate(
-          P_i = sum(!!sym("t_ij") * !!sym(income_destination) / !!sym("P_j"))
-        )
+      d[, P_i := sum(t_ij * get(income_destination) / P_j), by = code_origin]
 
       j <- j + 1
 
@@ -274,11 +239,8 @@ sils <- function(dependent_variable,
     }
 
     # Model --------------------------------------------------------------------
-    d <- d %>%
-      mutate(
-        y_log_sils = log(!!sym(dependent_variable)) -
-          log((!!sym(income_origin) * !!sym(income_destination)) / (!!sym("P_i") * !!sym("P_j")))
-      )
+    d[, y_log_sils := log(get(dependent_variable)) -
+        log((get(income_origin) * get(income_destination)) / (P_i * P_j))]
 
     if (!is.null(additional_regressors)) {
       vars <- paste(c("dist_log", additional_regressors), collapse = " + ")

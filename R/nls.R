@@ -145,12 +145,8 @@ nls <- function(dependent_variable,
   d <- log_distance(d, distance)
 
   # Transforming data, selecting variables ----------------------------------
-  d <- d %>%
-    select(
-      !!sym("dependent_variable"),
-      !!sym("dist_log"),
-      !!sym("additional_regressors")
-    )
+  d <- .gravity_table(d)
+  d <- d[, unique(c(dependent_variable, "dist_log", additional_regressors)), with = FALSE]
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {

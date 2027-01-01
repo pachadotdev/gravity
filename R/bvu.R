@@ -142,59 +142,37 @@ bvu <- function(dependent_variable,
   stopifnot(is.character(code_destination), code_destination %in% names(data), length(code_destination) == 1)
 
   # Discarding unusable observations -------------------------------------------
-  d <- discard_unusable(data, c(distance, dependent_variable))
+  d <- .gravity_table(discard_unusable(data, c(distance, dependent_variable)))
 
   # Transforming data, logging distances ---------------------------------------
   d <- log_distance(d, distance)
 
   # Transforming data, logging flows -------------------------------------------
-  d <- d %>%
-    mutate(
-      y_log_bvu = log(
-        !!sym(dependent_variable) /
-          (!!sym(income_origin) * !!sym(income_destination))
-      )
-    )
+  d[, y_log_bvu := log(get(dependent_variable) /
+                         (get(income_origin) * get(income_destination)))]
 
   # Multilateral Resistance (MR) for distance ----------------------------------
-  d <- d %>%
-    group_by(!!sym(code_origin)) %>%
-    mutate(mean_dist_log_1 = mean(!!sym("dist_log"), na.rm = TRUE)) %>%
-    group_by(!!sym(code_destination), .add = FALSE) %>%
-    mutate(mean_dist_log_2 = mean(!!sym("dist_log"), na.rm = TRUE)) %>%
-    ungroup() %>%
-    mutate(
-      mean_dist_log_3 = mean(!!sym("dist_log"), na.rm = TRUE),
-      dist_log_mr = !!sym("dist_log") -
-        (!!sym("mean_dist_log_1") + !!sym("mean_dist_log_2") - !!sym("mean_dist_log_3"))
-    )
+  d[, mean_dist_log_1 := mean(dist_log, na.rm = TRUE), by = code_origin]
+  d[, mean_dist_log_2 := mean(dist_log, na.rm = TRUE), by = code_destination]
+  d[, dist_log_mr := dist_log - (mean_dist_log_1 + mean_dist_log_2 - mean(dist_log, na.rm = TRUE))]
 
   # Multilateral Resistance (MR) for the other independent variables -----------
   if (!is.null(additional_regressors)) {
-    d2 <- d %>%
-      select(one_of(c(code_origin, code_destination, distance, additional_regressors))) %>%
-      gather("key", "value", -one_of(c(code_origin, code_destination))) %>%
-      group_by(!!sym(code_origin), !!sym("key")) %>%
-      mutate(mean_dist_log_1 = mean(!!sym("value"), na.rm = TRUE)) %>%
-      group_by(!!sym(code_destination), !!sym("key")) %>%
-      mutate(mean_dist_log_2 = mean(!!sym("value"), na.rm = TRUE)) %>%
-      group_by(!!sym("key")) %>%
-      mutate(
-        mean_dist_log_3 = mean(!!sym("value"), na.rm = TRUE),
-        dist_log_mr = !!sym("value") - (!!sym("mean_dist_log_1") + !!sym("mean_dist_log_2") - !!sym("mean_dist_log_3"))
-      ) %>%
-      ungroup() %>%
-      mutate(key = paste0(!!sym("key"), "_mr")) %>%
-      select(!!!syms(c(code_origin, code_destination, "key", "dist_log_mr"))) %>%
-      spread(!!sym("key"), !!sym("dist_log_mr"))
+    d2 <- data.table::melt(d, id.vars = c(code_origin, code_destination),
+                           measure.vars = unique(c(distance, additional_regressors)), variable.name = "key")
+    d2[, m1 := mean(value, na.rm = TRUE), by = c(code_origin, "key")]
+    d2[, m2 := mean(value, na.rm = TRUE), by = c(code_destination, "key")]
+    d2[, value := value - (m1 + m2 - mean(value, na.rm = TRUE)), by = "key"]
+    d2[, key := paste0(key, "_mr")]
+    d2 <- .gravity_cast(d2, c(code_origin, code_destination), "value")
   }
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {
-    d <- left_join(d, d2, by = c(code_origin, code_destination)) %>%
-      select(!!sym("y_log_bvu"), ends_with("_mr"))
+    d <- .gravity_join(d, d2, c(code_origin, code_destination))
+    d <- d[, c("y_log_bvu", grep("_mr$", names(d), value = TRUE)), with = FALSE]
   } else {
-    d <- select(d, !!sym("y_log_bvu"), ends_with("_mr"))
+    d <- d[, c("y_log_bvu", grep("_mr$", names(d), value = TRUE)), with = FALSE]
   }
 
   if (!is.null(additional_regressors)) {

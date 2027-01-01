@@ -25,7 +25,26 @@
 #' @export
 
 discard_unusable <- function(data, columns) {
-  data %>%
-    filter_at(columns, all_vars(. > 0)) %>%
-    filter_at(columns, all_vars(is.finite(.)))
+  keep <- rep(TRUE, nrow(data))
+  for (column in columns) {
+    x <- data[[column]]
+    keep <- keep & !is.na(x) & x > 0 & is.finite(x)
+  }
+  data[keep, , drop = FALSE]
+}
+
+.gravity_table <- function(data) {
+  data.table::as.data.table(data.table::copy(data))
+}
+
+.gravity_cast <- function(data, ids, value) {
+  if (anyDuplicated(data[, c(ids, "key"), with = FALSE])) {
+    stop("Duplicate combinations of identifiers and variable names")
+  }
+  formula <- stats::as.formula(paste(paste(encodeString(ids, quote = "`"), collapse = " + "), "~ key"))
+  data.table::dcast(data, formula, value.var = value)
+}
+
+.gravity_join <- function(x, y, by) {
+  merge(x, y, by = by, all.x = TRUE, sort = FALSE, allow.cartesian = TRUE)
 }

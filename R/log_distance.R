@@ -19,8 +19,7 @@
 #' @export
 
 log_distance <- function(data, distance) {
-  data %>%
-    mutate(
-      dist_log = log(!!sym(distance))
-    )
+  data <- data.table::copy(data)
+  data$dist_log <- log(data[[distance]])
+  data
 }

@@ -130,70 +130,41 @@ ddm <- function(dependent_variable,
   stopifnot(is.character(code_destination), code_destination %in% names(data), length(code_destination) == 1)
 
   # Discarding unusable observations -------------------------------------------
-  d <- discard_unusable(data, c(distance, dependent_variable))
+  d <- .gravity_table(discard_unusable(data, c(distance, dependent_variable)))
 
   # Transforming data, logging distances ---------------------------------------
   d <- log_distance(d, distance)
 
   # Transforming data, logging flows -------------------------------------------
-  d <- mutate(d, y_log = log(!!sym(dependent_variable)))
+  d[, y_log := log(get(dependent_variable))]
 
   # Substracting the means -----------------------------------------------------
-  d <- d %>%
-    mutate(
-      y_log_ddm = !!sym("y_log"),
-      dist_log_ddm = !!sym("dist_log")
-    ) %>%
-    group_by(!!sym(code_origin), .add = FALSE) %>%
-    mutate(
-      ym1 = mean(!!sym("y_log_ddm"), na.rm = TRUE),
-      dm1 = mean(!!sym("dist_log_ddm"), na.rm = TRUE)
-    ) %>%
-    group_by(!!sym(code_destination), .add = FALSE) %>%
-    mutate(
-      ym2 = mean(!!sym("y_log_ddm"), na.rm = TRUE),
-      dm2 = mean(!!sym("dist_log_ddm"), na.rm = TRUE)
-    ) %>%
-    group_by(!!sym(code_origin), .add = FALSE) %>%
-    mutate(
-      y_log_ddm = !!sym("y_log_ddm") - !!sym("ym1"),
-      dist_log_ddm = !!sym("dist_log_ddm") - !!sym("dm1")
-    ) %>%
-    group_by(!!sym(code_destination), .add = FALSE) %>%
-    mutate(
-      y_log_ddm = !!sym("y_log_ddm") - !!sym("ym2"),
-      dist_log_ddm = !!sym("dist_log_ddm") - !!sym("dm2")
-    ) %>%
-    ungroup() %>%
-    mutate(
-      y_log_ddm = !!sym("y_log_ddm") + mean(!!sym("y_log"), na.rm = TRUE),
-      dist_log_ddm = !!sym("dist_log_ddm") + mean(!!sym("dist_log"), na.rm = TRUE)
-    )
+  d[, c("ym1", "dm1") := lapply(.SD, mean, na.rm = TRUE),
+    by = code_origin, .SDcols = c("y_log", "dist_log")]
+  d[, c("ym2", "dm2") := lapply(.SD, mean, na.rm = TRUE),
+    by = code_destination, .SDcols = c("y_log", "dist_log")]
+  d[, `:=`(y_log_ddm = y_log - ym1 - ym2 + mean(y_log, na.rm = TRUE),
+           dist_log_ddm = dist_log - dm1 - dm2 + mean(dist_log, na.rm = TRUE))]
 
   # Substracting the means for the other independent variables -----------------
   if (!is.null(additional_regressors)) {
-    d2 <- d %>%
-      select(!!sym(code_origin), !!sym(code_destination), !!!syms(additional_regressors)) %>%
-      gather(!!sym("key"), !!sym("value"), -!!sym(code_origin), -!!sym(code_destination)) %>%
-      mutate(key = paste0(!!sym("key"), "_ddm")) %>%
-      group_by(!!sym(code_origin), !!sym("key"), .add = FALSE) %>%
-      mutate(ddm = !!sym("value") - mean(!!sym("value"), na.rm = TRUE)) %>%
-      group_by(!!sym(code_destination), !!sym("key"), .add = FALSE) %>%
-      mutate(ddm = !!sym("ddm") - mean(!!sym("value"), na.rm = TRUE)) %>%
-      ungroup() %>%
-      mutate(value = !!sym("ddm") + mean(!!sym("value"), na.rm = TRUE)) %>%
-      select(!!!syms(c(code_origin, code_destination, "key", "value"))) %>%
-      spread(!!sym("key"), !!sym("value"))
+    d2 <- data.table::melt(d, id.vars = c(code_origin, code_destination),
+                           measure.vars = additional_regressors, variable.name = "key")
+    d2[, ddm := value - mean(value, na.rm = TRUE), by = c(code_origin, "key")]
+    d2[, ddm := ddm - mean(value, na.rm = TRUE), by = c(code_destination, "key")]
+    d2[, value := ddm + mean(value, na.rm = TRUE)]
+    d2[, key := paste0(key, "_ddm")]
+    d2 <- .gravity_cast(d2, c(code_origin, code_destination), "value")
   }
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {
-    d <- left_join(d, d2, by = c(code_origin, code_destination)) %>%
-      select(!!sym("y_log_ddm"), ends_with("_ddm"))
+    d <- .gravity_join(d, d2, c(code_origin, code_destination))
+    d <- d[, unique(c("y_log_ddm", grep("_ddm$", names(d), value = TRUE))), with = FALSE]
 
     vars <- paste(c("dist_log_ddm", paste0(additional_regressors, "_ddm"), 0), collapse = " + ")
   } else {
-    d <- select(d, !!sym("y_log_ddm"), ends_with("_ddm"))
+    d <- d[, unique(c("y_log_ddm", grep("_ddm$", names(d), value = TRUE))), with = FALSE]
 
     vars <- paste(c("dist_log_ddm", 0), collapse = " + ")
   }

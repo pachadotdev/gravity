@@ -151,30 +151,11 @@ et_tobit <- function(dependent_variable,
   d <- log_distance(d, distance)
 
   # Transforming data, logging flows -------------------------------------------
-  flow_min_log <- filter_at(d, vars(!!sym(dependent_variable)), any_vars(. > 0))
-
-  d <- d %>%
-    mutate(
-      y_log_et = ifelse(
-        !!sym(dependent_variable) > 0,
-        log(!!sym(dependent_variable)), NA
-      )
-    )
-
-  # Transforming data, logging flows, distances --------------------------------
-  d <- d %>%
-    mutate(
-      y2 = ifelse(!!sym(dependent_variable) > 0, !!sym(dependent_variable), NA),
-      y2_log = log(!!sym("y2"))
-    )
-
-  y2min <- min(select(d, !!sym("y2")), na.rm = TRUE)
+  y2 <- ifelse(d[[dependent_variable]] > 0, d[[dependent_variable]], NA)
+  y2min <- min(y2, na.rm = TRUE)
   y2min_log <- log(y2min)
 
-  d <- d %>%
-    rowwise() %>%
-    mutate(y_cens_log_et = log(sum(!!sym(dependent_variable), y2min, na.rm = TRUE))) %>%
-    ungroup()
+  d$y_cens_log_et <- log(rowSums(cbind(d[[dependent_variable]], y2min), na.rm = TRUE))
 
   # Model -------------------------------------------------------------------
   if (!is.null(additional_regressors)) {

@@ -144,68 +144,45 @@ bvw <- function(dependent_variable,
   stopifnot(is.character(code_destination), code_destination %in% names(data), length(code_destination) == 1)
 
   # Discarding unusable observations -------------------------------------------
-  d <- discard_unusable(data, c(distance, dependent_variable))
+  d <- .gravity_table(discard_unusable(data, c(distance, dependent_variable)))
 
   # Transforming data, logging distances ---------------------------------------
   d <- log_distance(d, distance)
 
   # Transforming data, logging flows -------------------------------------------
-  d <- d %>%
-    mutate(
-      y_log_bvw = log(
-        !!sym(dependent_variable) /
-          (!!sym(income_origin) * !!sym(income_destination))
-      )
-    )
+  d[, y_log_bvw := log(get(dependent_variable) /
+                         (get(income_origin) * get(income_destination)))]
 
   # GDP weights ----------------------------------------------------------------
-  d <- d %>%
-    group_by(!!sym(code_origin)) %>%
-    mutate(inc_world = sum(!!sym(income_destination), na.rm = TRUE)) %>%
-    ungroup()
+  d[, inc_world := sum(get(income_destination), na.rm = TRUE), by = code_origin]
 
   # same for income_origin or income_destination as we have a squared dataset
-  d <- d %>%
-    mutate(
-      theta_i = !!sym(income_origin) / !!sym("inc_world"),
-      theta_j = !!sym(income_destination) / !!sym("inc_world")
-    )
+  d[, `:=`(theta_i = get(income_origin) / inc_world,
+           theta_j = get(income_destination) / inc_world)]
 
   # Multilateral resistance (MR) for distance ----------------------------------
-  d <- d %>%
-    group_by(!!sym(code_origin), .add = FALSE) %>%
-    mutate(
-      mr_dist_1 = sum(!!sym("theta_j") * !!sym("dist_log"), na.rm = TRUE)
-    ) %>%
-    group_by(!!sym(code_destination), .add = FALSE) %>%
-    mutate(
-      mr_dist_2 = sum(!!sym("theta_i") * !!sym("dist_log"), na.rm = TRUE)
-    ) %>%
-    ungroup() %>%
-    mutate(mr_dist_3 = sum(!!sym("theta_i") * !!sym("theta_j") * !!sym("dist_log"), na.rm = TRUE)) %>%
-    mutate(dist_log_mr = !!sym("dist_log") - !!sym("mr_dist_1") - !!sym("mr_dist_2") + !!sym("mr_dist_3"))
+  d[, mr_dist_1 := sum(theta_j * dist_log, na.rm = TRUE), by = code_origin]
+  d[, mr_dist_2 := sum(theta_i * dist_log, na.rm = TRUE), by = code_destination]
+  d[, dist_log_mr := dist_log - mr_dist_1 - mr_dist_2 +
+      sum(theta_i * theta_j * dist_log, na.rm = TRUE)]
 
   # Multilateral resistance (MR) for the other independent variables -----------
-  d2 <- d %>%
-    select(!!sym(code_origin), !!sym(code_destination), !!sym("theta_j"), !!sym("theta_i"), !!!syms(additional_regressors)) %>%
-    gather(!!sym("key"), !!sym("value"), -!!sym(code_origin), -!!sym(code_destination), -!!sym("theta_j"), -!!sym("theta_i")) %>%
-    mutate(key = paste0(!!sym("key"), "_mr")) %>%
-    group_by(!!sym(code_origin), !!sym("key")) %>%
-    mutate(mr1 = sum(!!sym("theta_j") * !!sym("value"), na.rm = TRUE)) %>%
-    group_by(!!sym(code_destination), !!sym("key")) %>%
-    mutate(mr2 = sum(!!sym("theta_i") * !!sym("value"), na.rm = TRUE)) %>%
-    ungroup() %>%
-    mutate(mr3 = sum(!!sym("theta_i") * !!sym("theta_j") * !!sym("value"), na.rm = TRUE)) %>%
-    mutate(value = !!sym("value") - !!sym("mr1") - !!sym("mr2") + !!sym("mr3")) %>%
-    select(!!!syms(c(code_origin, code_destination, "key", "value"))) %>%
-    spread(!!sym("key"), !!sym("value"))
+  if (!is.null(additional_regressors)) {
+    d2 <- data.table::melt(d, id.vars = c(code_origin, code_destination, "theta_j", "theta_i"),
+                           measure.vars = additional_regressors, variable.name = "key")
+    d2[, mr1 := sum(theta_j * value, na.rm = TRUE), by = c(code_origin, "key")]
+    d2[, mr2 := sum(theta_i * value, na.rm = TRUE), by = c(code_destination, "key")]
+    d2[, value := value - mr1 - mr2 + sum(theta_i * theta_j * value, na.rm = TRUE)]
+    d2[, key := paste0(key, "_mr")]
+    d2 <- .gravity_cast(d2, c(code_origin, code_destination), "value")
+  }
 
   # Model ----------------------------------------------------------------------
   if (!is.null(additional_regressors)) {
-    d <- left_join(d, d2, by = c(code_origin, code_destination)) %>%
-      select(!!sym("y_log_bvw"), ends_with("_mr"))
+    d <- .gravity_join(d, d2, c(code_origin, code_destination))
+    d <- d[, c("y_log_bvw", grep("_mr$", names(d), value = TRUE)), with = FALSE]
   } else {
-    d <- select(d, !!sym("y_log_bvw"), ends_with("_mr"))
+    d <- d[, c("y_log_bvw", grep("_mr$", names(d), value = TRUE)), with = FALSE]
   }
 
   if (!is.null(additional_regressors)) {

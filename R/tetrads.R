@@ -58,9 +58,10 @@
 #' @param filter_destination (Type: character) Reference importing country.
 #'
 #' @param multiway (Type: logical) in case \code{multiway = TRUE}, the
-#' \code{\link[multiwayvcov]{cluster.vcov}} function is used for estimation following
+#' standard errors are clustered by \code{code_origin} and \code{code_destination}
+#' with \code{\link[sandwich]{vcovCL}}, following the
 #' \insertCite{Cameron2011;textual}{gravity} multi-way clustering of
-#' variance-covariance matrices. The default value is set to \code{TRUE}.
+#' variance-covariance matrices. The default value is set to \code{FALSE}.
 #'
 #' @param data (Type: data.frame) the dataset to be used.
 #'
@@ -286,9 +287,14 @@ tetrads <- function(dependent_variable,
 
   # Multiway Variance-Covariance -----------------------------------------------
   if (multiway == TRUE) {
+    # two-way clustering by exporter and importer (Cameron, Gelbach and Miller 2011)
+    clusters <- as.data.frame(d2[, c(code_origin, code_destination)])
+    if (!is.null(model_tetrads$na.action)) {
+      clusters <- clusters[-model_tetrads$na.action, , drop = FALSE]
+    }
     model_tetrads_multiway <- lmtest::coeftest(
       model_tetrads,
-      vcov = sandwich::vcovHC(model_tetrads, "HC1")
+      vcov = sandwich::vcovCL(model_tetrads, cluster = clusters)
     )
   }
 

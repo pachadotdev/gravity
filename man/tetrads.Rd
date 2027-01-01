@@ -41,9 +41,10 @@ grouped using this parameter.}
 \item{filter_destination}{(Type: character) Reference importing country.}
 
 \item{multiway}{(Type: logical) in case \code{multiway = TRUE}, the
-\code{\link[multiwayvcov]{cluster.vcov}} function is used for estimation following
+standard errors are clustered by \code{code_origin} and \code{code_destination}
+with \code{\link[sandwich]{vcovCL}}, following the
 \insertCite{Cameron2011;textual}{gravity} multi-way clustering of
-variance-covariance matrices. The default value is set to \code{TRUE}.}
+variance-covariance matrices. The default value is set to \code{FALSE}.}
 
 \item{data}{(Type: data.frame) the dataset to be used.}
 

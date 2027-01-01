@@ -24,7 +24,10 @@ Authors@R: c(
     comment = "improved the double demeaning function"),
   person("Hrisyana", "Doytchinova",
     role = c("rev"),
-    comment = "sent us different suggestions and bug reports")
+    comment = "sent us different suggestions and bug reports"),
+  person(" Charles ", "Coverdale",
+    role = c("ctb"),
+    comment = "fixed tetrads estimation ignoring robust variance-covariance"),
   )
 Description: A wrapper of different standard estimation methods for gravity models. 
   This package provides estimation methods for log-log models and multiplicative models.

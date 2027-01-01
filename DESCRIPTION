@@ -1,7 +1,7 @@
 Package: gravity
 Type: Package
 Title: Estimation Methods for Gravity Models
-Version: 1.2
+Version: 2.0
 Authors@R: c(
   person("Anna-Lena", "Woelwer",
     role = c("aut", "cph")),
@@ -51,9 +51,9 @@ License: Apache License (>= 2)
 Encoding: UTF-8
 LazyData: true
 RoxygenNote: 7.3.2
-Suggests: knitr,
-  rmarkdown,
+Suggests: litedown (>= 1.0),
+  rbibutils,
   dplyr,
   broom,
   tinytest
-VignetteBuilder: knitr
+VignetteBuilder: litedown

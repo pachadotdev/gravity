@@ -1,18 +1,14 @@
 ---
 title: "Creating gravity datasets"
 author: "Mauricio Vargas"
-date: "`r Sys.Date()`"
-output: rmarkdown::html_vignette
+date: "`{r} Sys.Date()`"
+output: html
 bibliography: ../inst/REFERENCES.bib
 vignette: >
   %\VignetteIndexEntry{Creating gravity datasets}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{litedown::vignette}
   %\VignetteEncoding{UTF-8}
 ---
-
-```{r setup, cache = FALSE, echo = FALSE, message = FALSE, warning = FALSE, tidy = FALSE}
-knitr::opts_chunk$set(eval = FALSE)
-```
 
 # Description
 
@@ -28,7 +24,7 @@ As some of the functions in the package are capable of handling zero values in t
 
 The original dataset was downloaded from SciencesPo but the original link is not available anymore. It was edited in the following way:
 
-```{r gravity_no_zeros}
+```{r gravity_no_zeros, eval = FALSE, purl = FALSE}
 # 1: Import and read the dataset
 
 # As of 2022-09-25 the original link from Sciences Po is broken

@@ -1,17 +1,17 @@
 ---
 title: "A crash course on gravity models"
 author: "Mauricio Vargas"
-date: "`r Sys.Date()`"
-output: rmarkdown::html_vignette
+date: "`{r} Sys.Date()`"
+output: html
 bibliography: ../inst/REFERENCES.bib
 vignette: >
   %\VignetteIndexEntry{A crash course on gravity models}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{litedown::vignette}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, cache = FALSE, echo = FALSE, message = FALSE, warning = FALSE, tidy = FALSE}
-knitr::opts_chunk$set(eval = TRUE, message = FALSE, warning = FALSE)
+```{r setup, include = FALSE}
+litedown::reactor(message = FALSE, warning = FALSE)
 ```
 
 # Basic model
@@ -90,7 +90,7 @@ The rule of thumb for regressors or independent variables consists in:
 The user should perform some data cleaning beforehand to remove observations that contain entries that
 can distort estimates, notwithstanding the functions provided within this package will remove zero flows and distances.
 
-See \href{https://sites.google.com/site/hiegravity/}{Gravity Equations: Workhorse, Toolkit, and Cookbook}
+See [Gravity Equations: Workhorse, Toolkit, and Cookbook](https://sites.google.com/site/hiegravity/)
 for gravity datasets and Stata code for estimating gravity models.
 
 # Examples
@@ -109,7 +109,7 @@ $$
 
 One subtracts the mean value for the origin country and the mean value for the destination country and adds the overall mean value to the logged trade flows. This procedure is repeated for all dependent and independent variables. The transformed variables are then used for the estimation.
 
-DDM is easily applied, but, as shown in \cite{Head2014}, its very sensitive to missing data.
+DDM is easily applied, but, as shown in @Head2014, its very sensitive to missing data.
 	
 An example of how to apply the function ddm to an example dataset in gravity and the resulting output is shown in the following:
 
@@ -291,6 +291,3 @@ summary(fit8)
 ```
 
 # References
-
-\insertRef{Head2014}{gravity}
-\insertRef{WoelwerBressleinBurgard2018}{gravity}

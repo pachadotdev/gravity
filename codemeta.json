@@ -1,22 +1,19 @@
 {
-  "@context": [
-    "https://doi.org/10.5063/schema/codemeta-2.0",
-    "http://schema.org"
-  ],
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
   "@type": "SoftwareSourceCode",
   "identifier": "gravity",
-  "description": "A wrapper of different standard estimation methods for gravity models. \n  This package provides estimation methods for log-log models and multiplicative models.",
+  "description": "A wrapper of different standard estimation methods for gravity models. This package provides estimation methods for log-log models and multiplicative models.",
   "name": "gravity: Estimation Methods for Gravity Models",
-  "codeRepository": "http://pachamaltese.github.io/gravity",
-  "license": "https://spdx.org/licenses/GPL-3.0",
-  "version": "0.9.8",
+  "codeRepository": "https://github.com/pachadotdev/gravity",
+  "issueTracker": "https://github.com/pachadotdev/gravity/issues/",
+  "license": "Apache License 2",
+  "version": "2.0",
   "programmingLanguage": {
     "@type": "ComputerLanguage",
     "name": "R",
-    "version": "3.5.3",
     "url": "https://r-project.org"
   },
-  "runtimePlatform": "R version 3.5.3 (2019-03-11)",
+  "runtimePlatform": "R version 4.6.2 (2026-10-29)",
   "provider": {
     "@id": "https://cran.r-project.org",
     "@type": "Organization",
@@ -27,26 +24,23 @@
     {
       "@type": "Person",
       "givenName": "Anna-Lena",
-      "familyName": "Woelwer",
-      "email": "woelwer@uni-trier.de"
+      "familyName": "Woelwer"
     },
     {
       "@type": "Person",
       "givenName": "Jan Pablo",
-      "familyName": "Burgard",
-      "email": "burgardj@uni-trier.de"
+      "familyName": "Burgard"
     },
     {
       "@type": "Person",
       "givenName": "Joshua",
-      "familyName": "Kunst",
-      "email": "jbkunst@gmail.com"
+      "familyName": "Kunst"
     },
     {
       "@type": "Person",
       "givenName": "Mauricio",
       "familyName": "Vargas",
-      "email": "mvargas@dcc.uchile.cl",
+      "email": "m.sepulveda@mail.utoronto.ca",
       "@id": "https://orcid.org/0000-0003-1017-7574"
     }
   ],
@@ -54,216 +48,82 @@
     {
       "@type": "Person",
       "givenName": "Romain",
-      "familyName": "Francois",
-      "email": "romain@purrple.cat"
+      "familyName": "Francois"
     },
     {
       "@type": "Person",
       "givenName": "Lionel",
-      "familyName": "Henry",
-      "email": "lionel@rstudio.com"
+      "familyName": "Henry"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Sarah",
+      "familyName": "Johnson"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Charles",
+      "familyName": "Coverdale"
     }
   ],
   "copyrightHolder": [
     {
       "@type": "Person",
       "givenName": "Anna-Lena",
-      "familyName": "Woelwer",
-      "email": "woelwer@uni-trier.de"
+      "familyName": "Woelwer"
     },
     {
       "@type": "Person",
       "givenName": "Jan Pablo",
-      "familyName": "Burgard",
-      "email": "burgardj@uni-trier.de"
+      "familyName": "Burgard"
     },
     {
       "@type": "Person",
       "givenName": "Joshua",
-      "familyName": "Kunst",
-      "email": "jbkunst@gmail.com"
+      "familyName": "Kunst"
     },
     {
       "@type": "Person",
       "givenName": "Mauricio",
       "familyName": "Vargas",
-      "email": "mvargas@dcc.uchile.cl",
+      "email": "m.sepulveda@mail.utoronto.ca",
       "@id": "https://orcid.org/0000-0003-1017-7574"
     }
   ],
-  "funder": {},
   "maintainer": [
     {
       "@type": "Person",
       "givenName": "Mauricio",
       "familyName": "Vargas",
-      "email": "mvargas@dcc.uchile.cl",
+      "email": "m.sepulveda@mail.utoronto.ca",
       "@id": "https://orcid.org/0000-0003-1017-7574"
     }
   ],
   "softwareSuggestions": [
     {
       "@type": "SoftwareApplication",
-      "identifier": "knitr",
-      "name": "knitr",
+      "identifier": "litedown",
+      "name": "litedown",
+      "version": ">= 1.0",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",
         "name": "Comprehensive R Archive Network (CRAN)",
         "url": "https://cran.r-project.org"
       },
-      "sameAs": "https://CRAN.R-project.org/package=knitr"
+      "sameAs": "https://CRAN.R-project.org/package=litedown"
     },
     {
       "@type": "SoftwareApplication",
-      "identifier": "rmarkdown",
-      "name": "rmarkdown",
+      "identifier": "rbibutils",
+      "name": "rbibutils",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",
         "name": "Comprehensive R Archive Network (CRAN)",
         "url": "https://cran.r-project.org"
       },
-      "sameAs": "https://CRAN.R-project.org/package=rmarkdown"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "testthat",
-      "name": "testthat",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=testthat"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "broom",
-      "name": "broom",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=broom"
-    }
-  ],
-  "softwareRequirements": [
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "lmtest",
-      "name": "lmtest",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=lmtest"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "sandwich",
-      "name": "sandwich",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=sandwich"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "glm2",
-      "name": "glm2",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=glm2"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "MASS",
-      "name": "MASS",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=MASS"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "stats",
-      "name": "stats"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "censReg",
-      "name": "censReg",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=censReg"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "survival",
-      "name": "survival",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=survival"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "multiwayvcov",
-      "name": "multiwayvcov",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=multiwayvcov"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "tibble",
-      "name": "tibble",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=tibble"
-    },
-    {
-      "@type": "SoftwareApplication",
-      "identifier": "magrittr",
-      "name": "magrittr",
-      "provider": {
-        "@id": "https://cran.r-project.org",
-        "@type": "Organization",
-        "name": "Comprehensive R Archive Network (CRAN)",
-        "url": "https://cran.r-project.org"
-      },
-      "sameAs": "https://CRAN.R-project.org/package=magrittr"
+      "sameAs": "https://CRAN.R-project.org/package=rbibutils"
     },
     {
       "@type": "SoftwareApplication",
@@ -279,41 +139,132 @@
     },
     {
       "@type": "SoftwareApplication",
-      "identifier": "tidyr",
-      "name": "tidyr",
+      "identifier": "broom",
+      "name": "broom",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",
         "name": "Comprehensive R Archive Network (CRAN)",
         "url": "https://cran.r-project.org"
       },
-      "sameAs": "https://CRAN.R-project.org/package=tidyr"
+      "sameAs": "https://CRAN.R-project.org/package=broom"
     },
     {
       "@type": "SoftwareApplication",
-      "identifier": "purrr",
-      "name": "purrr",
+      "identifier": "tinytest",
+      "name": "tinytest",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",
         "name": "Comprehensive R Archive Network (CRAN)",
         "url": "https://cran.r-project.org"
       },
-      "sameAs": "https://CRAN.R-project.org/package=purrr"
-    },
-    {
+      "sameAs": "https://CRAN.R-project.org/package=tinytest"
+    }
+  ],
+  "softwareRequirements": {
+    "1": {
       "@type": "SoftwareApplication",
-      "identifier": "rlang",
-      "name": "rlang",
+      "identifier": "lmtest",
+      "name": "lmtest",
       "provider": {
         "@id": "https://cran.r-project.org",
         "@type": "Organization",
         "name": "Comprehensive R Archive Network (CRAN)",
         "url": "https://cran.r-project.org"
       },
-      "sameAs": "https://CRAN.R-project.org/package=rlang"
+      "sameAs": "https://CRAN.R-project.org/package=lmtest"
     },
-    {
+    "2": {
+      "@type": "SoftwareApplication",
+      "identifier": "sandwich",
+      "name": "sandwich",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=sandwich"
+    },
+    "3": {
+      "@type": "SoftwareApplication",
+      "identifier": "glm2",
+      "name": "glm2",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=glm2"
+    },
+    "4": {
+      "@type": "SoftwareApplication",
+      "identifier": "MASS",
+      "name": "MASS",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=MASS"
+    },
+    "5": {
+      "@type": "SoftwareApplication",
+      "identifier": "stats",
+      "name": "stats"
+    },
+    "6": {
+      "@type": "SoftwareApplication",
+      "identifier": "censReg",
+      "name": "censReg",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=censReg"
+    },
+    "7": {
+      "@type": "SoftwareApplication",
+      "identifier": "survival",
+      "name": "survival",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=survival"
+    },
+    "8": {
+      "@type": "SoftwareApplication",
+      "identifier": "multiwayvcov",
+      "name": "multiwayvcov",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=multiwayvcov"
+    },
+    "9": {
+      "@type": "SoftwareApplication",
+      "identifier": "data.table",
+      "name": "data.table",
+      "provider": {
+        "@id": "https://cran.r-project.org",
+        "@type": "Organization",
+        "name": "Comprehensive R Archive Network (CRAN)",
+        "url": "https://cran.r-project.org"
+      },
+      "sameAs": "https://CRAN.R-project.org/package=data.table"
+    },
+    "10": {
       "@type": "SoftwareApplication",
       "identifier": "Rdpack",
       "name": "Rdpack",
@@ -325,25 +276,24 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=Rdpack"
     },
-    {
+    "11": {
       "@type": "SoftwareApplication",
       "identifier": "utils",
       "name": "utils"
     },
-    {
+    "12": {
       "@type": "SoftwareApplication",
       "identifier": "R",
       "name": "R",
       "version": ">= 3.4.0"
-    }
-  ],
-  "readme": "https://github.com/pachamaltese/gravity/blob/master/README.md",
-  "fileSize": "675.282KB",
-  "contIntegration": [
-    "https://travis-ci.org/pachamaltese/gravity",
-    "https://codecov.io/github/pachamaltese/gravity?branch=master"
-  ],
-  "issueTracker": "https://github.com/pachamaltese/gravity/issues",
+    },
+    "SystemRequirements": null
+  },
+  "fileSize": "738.667KB",
+  "relatedLink": ["http://pacha.dev/gravity/", "https://CRAN.R-project.org/package=gravity"],
+  "releaseNotes": "https://github.com/pachadotdev/gravity/blob/main/NEWS.md",
+  "readme": "https://github.com/pachadotdev/gravity/blob/main/README.md",
+  "contIntegration": ["https://github.com/pachadotdev/gravity/actions/workflows/R-CMD-check.yaml", "https://codecov.io/github/pachadotdev/gravity?branch=master"],
   "developmentStatus": ["https://www.repostatus.org/#active", "https://www.tidyverse.org/lifecycle/#stable"],
-  "relatedLink": "https://CRAN.R-project.org/package=gravity"
+  "keywords": ["r", "international-trade", "gravity", "lm", "glm", "tobit", "ddm", "maximum-likelihood", "bvu", "bvw", "ppml", "nbpml", "gpml", "ols", "nls", "sils", "econometrics", "trade"]
 }

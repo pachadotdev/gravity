@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>A crash course on gravity models • gravity</title><link rel="stylesheet" href="../menu.css"><link rel="stylesheet" href="../content.css"><!-- MathJax Configuration --><script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true,
+        processEnvironments: true,
+        packages: {'[+]': ['ams', 'newcommand', 'configmacros']}
+      },
+      options: {
+        ignoreHtmlClass: 'tex2jax_ignore',
+        processHtmlClass: 'tex2jax_process'
+      }
+    };
+  </script><script id="MathJax-script" async src="../js/tex-svg.js"></script></head><body>
+<div class="main-container">
+<div id="menu">
+  <div>
+    <h1 style="text-align:center;">gravity Documentation</h1>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="search-box" placeholder="Search..."></div>
+
+  <div class="search-container">
+    <button id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">Toggle theme</button>
+    <button id="font-decrease" title="Decrease font size" aria-label="Decrease font size">A-</button>
+    <button id="font-increase" title="Increase font size" aria-label="Increase font size">A+</button>
+  </div>
+
+  <div class="submenu">
+    <label style="border-bottom: 0;"><a style="padding-left: 0;" href="../index.html">Home 🏠</a></label>
+  </div>
+
+  <div class="submenu">
+    <label>On this page</label>
+    <a href="#basic-model" class="toc-level-1">Basic model</a>
+    <a href="#trade-barriers-model" class="toc-level-1">Trade barriers model</a>
+    <a href="#model-estimation" class="toc-level-1">Model estimation</a>
+    <a href="#examples" class="toc-level-1">Examples</a>
+    <a href="#double-demeaning" class="toc-level-2">Double Demeaning</a>
+    <a href="#bonus-vetus" class="toc-level-2">Bonus Vetus</a>
+    <a href="#poisson-pseudo-maximum-likelihood-ppml" class="toc-level-2">Poisson Pseudo Maximum Likelihood (PPML)</a>
+    <a href="#gamma-pseudo-maximum-likelihood-gpml" class="toc-level-2">Gamma Pseudo Maximum Likelihood (GPML)</a>
+    <a href="#negative-binomial-pseudo-maximum-likelihood-nbpml" class="toc-level-2">Negative Binomial Pseudo Maximum Likelihood (NBPML)</a>
+    <a href="#tetrads" class="toc-level-2">Tetrads</a>
+    <a href="#references" class="toc-level-1">References</a>
+  </div>
+
+</div>
+<div id="content">
+<div class="content-wrapper">
+        <div class="content-main">
+          <h1>A crash course on gravity models</h1>
+
+
+
+<div id="basic-model" class="section level1">
+<h1 id="basic-model">Basic model</h1>
+<p>Gravity models in their traditional form are inspired by Newton law of gravitation:</p>
+<p><span class="math display">\[
+F_{ij}=G\frac{M_{i}M_{j}}{D^{2}_{ij}}.
+\]</span></p>
+<p>The force <span class="math inline">\(F\)</span> between two bodies <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> with <span class="math inline">\(i \neq j\)</span> is proportional to the masses <span class="math inline">\(M\)</span> of these bodies and inversely proportional to the square of their geographical distance <span class="math inline">\(D\)</span>. <span class="math inline">\(G\)</span> is a constant and as such of no major concern.</p>
+<p>The underlying idea of a traditional gravity model, shown for international trade, is equally simple:</p>
+<p><span class="math display">\[
+X_{ij}=G\frac{Y_{i}^{\beta_{1}}Y_{j}^{\beta_{2}}}{D_{ij}^{\beta_{3}}}.
+\]</span></p>
+<p>The trade flow <span class="math inline">\(X\)</span> is explained by <span class="math inline">\(Y_{i}\)</span> and <span class="math inline">\(Y_{j}\)</span> that are the masses of the exporting and importing country (e.g. the GDP) and <span class="math inline">\(D_{ij}\)</span> that is the distance between the countries.</p>
+<p>Dummy variables such as common borders <span class="math inline">\(contig\)</span> or regional trade agreements <span class="math inline">\(rta\)</span> can be added to the model. Let <span class="math inline">\(t_{ij}\)</span> be the transaction cost defined as:</p>
+<p><span class="math display">\[
+t_{ij}= D_{ij} \exp(contig_{ij} + rta_{ij})
+\]</span></p>
+<p>So that the model with friction becomes:</p>
+<p><span class="math display">\[
+X_{ij}=G\frac{Y_{i}^{\beta_{1}}Y_{j}^{\beta_{2}}}{t_{ij}^{\beta_{3}}}.
+\]</span></p>
+<p>A logarithmic operator can be applied to form a log-linear model and use a standard estimation methods such as OLS:</p>
+<p><span class="math display">\[
+\log X_{ij}=\beta_{0}\log G +\beta_{1}\log Y_{i}+\beta_{2}\log Y_{j}+\beta_{3}\log D_{ij}+\beta_{4}contig_{ij}+\beta_{5}rta_{ij}
+\]</span></p>
+</div>
+<div id="trade-barriers-model" class="section level1">
+<h1 id="trade-barriers-model">Trade barriers model</h1>
+<p>Provided trade barriers exists, the econometric literature proposes the Multilateral Resistance model defined by the equations:</p>
+<p><span class="math display">\[
+X_{ij}=\frac{Y_{i}Y_{j}}{Y}\frac{t_{ij}^{1-\sigma}}{P_{j}^{1-\sigma}\Pi_{i}^{1-\sigma}}
+\]</span>
+with
+<span class="math display">\[
+P_{i}^{1-\sigma}=\sum_{j}\frac{t_{ij}^{1-\sigma}}{\Pi_{j}^{1-\sigma}}\frac{Y_{j}}{Y}.
+\]</span>
+and
+<span class="math display">\[
+\Pi_{j}^{1-\sigma}=\sum_{i}\frac{t_{ij}^{1-\sigma}}{P_{i}^{1-\sigma}}\frac{Y_{i}}{Y}
+\]</span></p>
+<p>Basically the model proposes that the exports <span class="math inline">\(X_{ij}\)</span> from <span class="math inline">\(i\)</span> to <span class="math inline">\(j\)</span> are determined by the supply factors in <span class="math inline">\(i\)</span>, <span class="math inline">\(Y_{i}\)</span>, and the demand factors in <span class="math inline">\(j\)</span>, <span class="math inline">\(Y_{j}\)</span>, as well as the transaction costs <span class="math inline">\(t_{ij}\)</span>.</p>
+<p>Next to information on bilateral partners <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>, information on the rest of the world is included in the gravity model with <span class="math inline">\(Y=\sum_{i} Y_{i}= \sum_{j} Y_{j}\)</span> that represents the worldwide sum of incomes (e.g. the world’s GDP).</p>
+<p>In this model <span class="math inline">\(\sigma\)</span> represents the elasticity of substitution between all goods. A key assumption is to take a fixed value <span class="math inline">\(\sigma &gt; 1\)</span> in order to account for the preference for a variation of goods (e.g. in this model goods can be replaced for other similar goods).</p>
+<p>The Multilateral Resistance terms are included via the terms <span class="math inline">\(P\)</span>, Inward Multilateral Resistance, and <span class="math inline">\(\Pi\)</span>, Outward Multilateral Resistance. The Inward Multilateral Resistance <span class="math inline">\(P_i\)</span> is a function of the transaction costs of <span class="math inline">\(i\)</span> to all trade partners <span class="math inline">\(j\)</span>. The Outward Multilateral Resistance <span class="math inline">\(\Pi_{j}\)</span> is a function of the transaction costs of <span class="math inline">\(j\)</span> to all trade partners <span class="math inline">\(i\)</span> and their demand.</p>
+<p>The Multilateral Resistance terms dependent on each other. Hence, the estimation of structural gravity models becomes complex.</p>
+</div>
+<div id="model-estimation" class="section level1">
+<h1 id="model-estimation">Model estimation</h1>
+<p>To estimate gravity equations you need a square dataset including bilateral flows defined by the argument dependent_variable, a distance measure defined by the argument distance that is the key regressor, and other potential influences (e.g. contiguity and common currency) given as a vector in additional_regressors are required.</p>
+<p>Some estimation methods require ISO codes or similar of type character variables to compute particular country effects. Make sure the origin and destination codes are of type “character”.</p>
+<p>The rule of thumb for regressors or independent variables consists in:</p>
+<ul><li>All dummy variables should be of type numeric (0/1).</li>
+<li>If an independent variable is defined as a ratio, it should be logged.</li>
+</ul><p>The user should perform some data cleaning beforehand to remove observations that contain entries that
+can distort estimates, notwithstanding the functions provided within this package will remove zero flows and distances.</p>
+<p>See <a href="https://sites.google.com/site/hiegravity/">Gravity Equations: Workhorse, Toolkit, and Cookbook</a>
+for gravity datasets and Stata code for estimating gravity models.</p>
+</div>
+<div id="examples" class="section level1">
+<h1 id="examples">Examples</h1>
+<p>All the examples here are adapted from <span class="citation">Wölwer et al. (2018)</span>. We included some examples that require further explanation as they perform some data transforming and therefore the functions provide a simplification for the end user.</p>
+<div id="double-demeaning" class="section level2">
+<h2 id="double-demeaning">Double Demeaning</h2>
+<p>Double Demeaning, as introduced by <span class="citation">Head and Mayer (2014)</span>, subtracts importer and exporter averages on the left and right hand side of the respective gravity equation, and all unilateral influences including the Multilateral Resistance terms vanish. Therefore, no unilateral variables may be added as independent variables for the estimation.</p>
+<p>Our ddm function first logs the dependent variable and the distance variable. Afterwards, the dependent and independent variables are transformed in the following way (exemplary shown for trade flows, <span class="math inline">\(X_{ij}\)</span>):</p>
+<p><span class="math display">\[
+(\log X_{ij})_{\text{DDM}} = (\log X_{ij}) - (\log X_{ij})_{\text{Origin Mean}} \\- (\log X_{ij})_{\text{Destination Mean}} + (\log X_{ij})_{\text{Mean}}.
+\]</span></p>
+<p>One subtracts the mean value for the origin country and the mean value for the destination country and adds the overall mean value to the logged trade flows. This procedure is repeated for all dependent and independent variables. The transformed variables are then used for the estimation.</p>
+<p>DDM is easily applied, but, as shown in <span class="citation">Head and Mayer (2014)</span>, its very sensitive to missing data.</p>
+<p>An example of how to apply the function ddm to an example dataset in gravity and the resulting output is shown in the following:</p>
+<pre class="r"><code>library(gravity)
+
+fit &lt;- ddm(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "comcur", "contig"),
+  code_origin = "iso_o",
+  code_destination = "iso_d",
+  data = gravity_no_zeros
+)
+
+summary(fit)</code></pre>
+<pre><code>##
+## Call:
+## y_log_ddm ~ dist_log_ddm + rta_ddm + comcur_ddm + contig_ddm +
+##     0
+##
+## Residuals:
+##      Min       1Q   Median       3Q      Max
+## -20.9411  -1.2268   0.3032   1.5195   8.4538
+##
+## Coefficients:
+##              Estimate Std. Error t value Pr(&gt;|t|)
+## dist_log_ddm -1.60334    0.03312 -48.407   &lt;2e-16 ***
+## rta_ddm       0.79727    0.07004  11.383   &lt;2e-16 ***
+## comcur_ddm    0.17376    0.14613   1.189    0.234
+## contig_ddm    1.00184    0.11981   8.362   &lt;2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 2.318 on 17084 degrees of freedom
+## Multiple R-squared:  0.2541, Adjusted R-squared:  0.254
+## F-statistic:  1455 on 4 and 17084 DF,  p-value: &lt; 2.2e-16</code></pre>
+<p>The package returns lm or glm objects instead of summaries.</p>
+</div>
+<div id="bonus-vetus" class="section level2">
+<h2 id="bonus-vetus">Bonus Vetus</h2>
+<p><span class="citation">Baier and Bergstrand (2010)</span> suggests a modification of the simple OLS that is easily implemented, allows for comparative statics and yields results close to those of NLS, called Bonus vetus OLS (BVU and BVW). They estimate gravity models in their additive form.</p>
+<p>As unilateral income elasticities are assumed, flows are divided by the product of unilateral incomes. The dependent variable for the estimation is therefore
+<span class="math display">\[\log\left(\frac{y}{inc_{o} \: inc_{d}}\right).\]</span></p>
+<p>By applying a Taylor-series expansion and the assumption of symmetrical, bilateral trade costs, they develop a reduced gravity model in which multilateral and worldwide resistance enter exogenously.</p>
+<p><span class="citation">Baier and Bergstrand (2010)</span> distinguishes two types of Bonus vetus estimations depending on how the Taylor-series is centered. One method, called BVU, uses simple averages while the other, called BVW, uses GDP weights. Depending on which method is used, the transaction costs are weighted differently. For advantages and disadvantages of both methods see <span class="citation">Baier and Bergstrand (2009)</span> and <span class="citation">Baier and Bergstrand (2010)</span>.</p>
+<p>To give an example with simple averages (BVU), distance would be transformed to Multilateral and World Resistance in the following way:
+<span class="math display">\[
+MWR_{ij} = \frac{1}{N}\left(\sum_{i=1}^{N}\log D_{ij} \right)+\frac{1}{N}\left(\sum_{j=1}^{N}\log D_{ij} \right)-\frac{1}{N^{2}}\left(\sum_{i=1}^{N}\sum_{j=1}^{N}\log D_{ij} \right)
+\]</span>
+with <span class="math inline">\(D_{ij}\)</span> denoting the bilateral distance, <span class="math inline">\(N\)</span> the number of countries and <span class="math inline">\((MWR)_{D_{ij}}\)</span> the transformed variable adjusted for multilateral resistances.</p>
+<p>When using weighted averages (BVW), the simple averages are replaced by GDP weights. The transformed variables are included as independent variables in the estimation. The resulting equation can be estimated by simple OLS.</p>
+<p>An example of how to apply the functions <code>bvu</code> and <code>bvw</code> to an example dataset in gravity and the resulting output is shown in the following:</p>
+<pre class="r"><code>fit2 &lt;- bvu(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "contig", "comcur"),
+  income_origin = "gdp_o",
+  income_destination = "gdp_d",
+  code_origin = "iso_o",
+  code_destination = "iso_d",
+  data = gravity_no_zeros
+)
+
+summary(fit2)</code></pre>
+<pre><code>##
+## Call:
+## y_log_bvu ~ dist_log_mr + rta_mr + contig_mr + comcur_mr
+##
+## Residuals:
+##      Min       1Q   Median       3Q      Max
+## -20.0642  -1.2305   0.2932   1.5810   9.6659
+##
+## Coefficients:
+##              Estimate Std. Error   t value Pr(&gt;|t|)
+## (Intercept) -20.15771    0.01919 -1050.573  &lt; 2e-16 ***
+## dist_log_mr  -1.68697    0.03586   -47.048  &lt; 2e-16 ***
+## rta_mr        0.58230    0.07926     7.347 2.12e-13 ***
+## contig_mr     1.00135    0.13148     7.616 2.75e-14 ***
+## comcur_mr     0.19102    0.16727     1.142    0.253
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 2.508 on 17083 degrees of freedom
+## Multiple R-squared:  0.2294, Adjusted R-squared:  0.2292
+## F-statistic:  1271 on 4 and 17083 DF,  p-value: &lt; 2.2e-16</code></pre>
+<pre class="r"><code>fit3 &lt;- bvw(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "comcur", "contig"),
+  income_origin = "gdp_o",
+  income_destination = "gdp_d",
+  code_origin = "iso_o",
+  code_destination = "iso_d",
+  data = gravity_no_zeros
+)
+
+summary(fit3)</code></pre>
+<pre><code>##
+## Call:
+## y_log_bvw ~ dist_log_mr + rta_mr + comcur_mr + contig_mr
+##
+## Residuals:
+##      Min       1Q   Median       3Q      Max
+## -19.1204  -1.3366   0.4068   1.7068  10.6927
+##
+## Coefficients:
+##              Estimate Std. Error t value Pr(&gt;|t|)
+## (Intercept) -20.37260    0.05458 -373.27  &lt; 2e-16 ***
+## dist_log_mr  -0.63445    0.02566  -24.73  &lt; 2e-16 ***
+## rta_mr        1.30989    0.06703   19.54  &lt; 2e-16 ***
+## comcur_mr    -0.89609    0.14201   -6.31 2.86e-10 ***
+## contig_mr     1.37696    0.12606   10.92  &lt; 2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 2.683 on 17083 degrees of freedom
+## Multiple R-squared:  0.1185, Adjusted R-squared:  0.1183
+## F-statistic:   574 on 4 and 17083 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<div id="poisson-pseudo-maximum-likelihood-ppml" class="section level2">
+<h2 id="poisson-pseudo-maximum-likelihood-ppml">Poisson Pseudo Maximum Likelihood (PPML)</h2>
+<p><span class="citation">Silva and Tenreyro (2006)</span> argue that estimating gravity equations in their additive form by OLS leads to inconsistency in the presence of heteroscedasticity and advice to estimate gravity models in their multiplicative form.
+An example of how to apply the function <code>ppml</code> to an example dataset in gravity and the resulting output is shown in the following:</p>
+<pre class="r"><code>fit4 &lt;- ppml(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "comcur", "contig"),
+  data = gravity_no_zeros
+)
+
+summary(fit4)</code></pre>
+<pre><code>##
+## Call:
+## y_ppml ~ dist_log + rta + comcur + contig
+##
+## Coefficients:
+##             Estimate Std. Error t value Pr(&gt;|t|)
+## (Intercept)  5.76232    0.77160   7.468 8.54e-14 ***
+## dist_log     0.02428    0.08728   0.278    0.781
+## rta          1.26582    0.16972   7.458 9.20e-14 ***
+## comcur       1.10604    0.17982   6.151 7.89e-10 ***
+## contig       1.75821    0.18141   9.692  &lt; 2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## (Dispersion parameter for quasipoisson family taken to be 42366.31)
+##
+##     Null deviance: 78081855  on 17087  degrees of freedom
+## Residual deviance: 61989121  on 17083  degrees of freedom
+## AIC: NA
+##
+## Number of Fisher Scoring iterations: 8</code></pre>
+<p>In order to obtain robust standard errors (i.e. in a similar way to <code>vce(robust)</code> in <em>Stata</em>) you can include <code>robust = T</code> to the arguments:</p>
+<pre class="r"><code>fit4r &lt;- ppml(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "comcur", "contig"),
+  robust = TRUE,
+  data = gravity_no_zeros
+)
+
+summary(fit4r)</code></pre>
+<pre><code>##
+## Call:
+## y_ppml ~ dist_log + rta + comcur + contig
+##
+## Coefficients:
+##      Estimate Std. Error t value Pr(&gt;|t|)
+## [1,]  5.76232    0.77160   7.468 8.54e-14 ***
+## [2,]  0.02428    0.08728   0.278    0.781
+## [3,]  1.26582    0.16972   7.458 9.20e-14 ***
+## [4,]  1.10604    0.17982   6.151 7.89e-10 ***
+## [5,]  1.75821    0.18141   9.692  &lt; 2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## (Dispersion parameter for quasipoisson family taken to be 42366.31)
+##
+##     Null deviance: 78081855  on 17087  degrees of freedom
+## Residual deviance: 61989121  on 17083  degrees of freedom
+## AIC: NA
+##
+## Number of Fisher Scoring iterations: 8</code></pre>
+</div>
+<div id="gamma-pseudo-maximum-likelihood-gpml" class="section level2">
+<h2 id="gamma-pseudo-maximum-likelihood-gpml">Gamma Pseudo Maximum Likelihood (GPML)</h2>
+<p>The estimation method is similar to PPML, but utilizes the gamma instead of the poisson distribution, thereby implies different assumptions to the data structure and does not allow for zero trade values.</p>
+<p><span class="citation">Silva and Tenreyro (2006)</span> argue in favor of PPML instead of GPML, especially in case of heteroscedasticity, <span class="citation">Head and Mayer (2014)</span> highlight that depending on data structure there exist cases where GPML is preferable to PPML.</p>
+<p>An example of how to apply the function <code>gpml</code> to an example dataset in gravity and the resulting output is shown in the following:</p>
+<pre class="r"><code>fit5 &lt;- gpml(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "comcur", "contig"),
+  robust = TRUE,
+  data = gravity_no_zeros
+)</code></pre>
+<pre><code>## Warning: step size truncated due to increasing deviance
+## Warning: step size truncated due to increasing deviance</code></pre>
+<pre class="r"><code>summary(fit5)</code></pre>
+<pre><code>##     Estimate         Std. Error        z value          Pr(&gt;|z|)
+##  Min.   :-0.1613   Min.   :0.1183   Min.   :-1.364   Min.   :0.000e+00
+##  1st Qu.: 0.7833   1st Qu.:0.1603   1st Qu.: 4.279   1st Qu.:0.000e+00
+##  Median : 1.0295   Median :0.1831   Median : 5.740   Median :9.000e-09
+##  Mean   : 2.1508   Mean   :0.3571   Mean   : 4.457   Mean   :3.453e-02
+##  3rd Qu.: 1.7065   3rd Qu.:0.2973   3rd Qu.: 6.424   3rd Qu.:1.879e-05
+##  Max.   : 7.3963   Max.   :1.0266   Max.   : 7.205   Max.   :1.726e-01</code></pre>
+</div>
+<div id="negative-binomial-pseudo-maximum-likelihood-nbpml" class="section level2">
+<h2 id="negative-binomial-pseudo-maximum-likelihood-nbpml">Negative Binomial Pseudo Maximum Likelihood (NBPML)</h2>
+<p>The estimation method is similar to PPML, but utilizes the negative binomial instead of the poisson distribution, thereby implies different assumptions to the data structure and does not allow for zero trade values.</p>
+<p>An example of how to apply the function <code>nbpml</code> to an example dataset in gravity and the resulting output is shown in the following:</p>
+<pre class="r"><code>fit6 &lt;- nbpml(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "comcur", "contig"),
+  robust = TRUE,
+  data = gravity_no_zeros
+)
+
+summary(fit6)</code></pre>
+<pre><code>##     Estimate         Std. Error        z value          Pr(&gt;|z|)
+##  Min.   :-0.1613   Min.   :0.1183   Min.   :-1.364   Min.   :0.000e+00
+##  1st Qu.: 0.7831   1st Qu.:0.1603   1st Qu.: 4.277   1st Qu.:0.000e+00
+##  Median : 1.0297   Median :0.1831   Median : 5.739   Median :1.000e-08
+##  Mean   : 2.1508   Mean   :0.3571   Mean   : 4.457   Mean   :3.454e-02
+##  3rd Qu.: 1.7064   3rd Qu.:0.2973   3rd Qu.: 6.425   3rd Qu.:1.893e-05
+##  Max.   : 7.3961   Max.   :1.0266   Max.   : 7.205   Max.   :1.727e-01</code></pre>
+</div>
+<div id="tetrads" class="section level2">
+<h2 id="tetrads">Tetrads</h2>
+<p>In order to use the fixed effects method with panel data, a huge number of dummy variables has to be included into the estimation. Thus, estimating these models can lead to significant computational difficulties.</p>
+<p><span class="citation">Head et al. (2010)</span> present Tetrads as an estimation method circumventing this problem. They exploit the multiplicative form of the gravity equation to form the ratio of ratios. In doing so, both MR terms drop out of the equation.</p>
+<p>An example of how to apply the function <code>tetrads</code> to an example dataset in gravity and the resulting output is shown in the following:</p>
+<pre class="r"><code>fit8 &lt;- tetrads(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = "rta",
+  code_origin = "iso_o",
+  code_destination = "iso_d",
+  filter_origin = "CHN",
+  filter_destination = "USA",
+  data = gravity_no_zeros
+)
+
+summary(fit8)</code></pre>
+<pre><code>##
+## Call:
+## y_log_rat ~ dist_log_rat + rta_rat
+##
+## Residuals:
+##      Min       1Q   Median       3Q      Max
+## -21.3989  -1.2542   0.3247   1.5871  10.3864
+##
+## Coefficients:
+##              Estimate Std. Error t value Pr(&gt;|t|)
+## (Intercept)  -0.39969    0.02162  -18.49   &lt;2e-16 ***
+## dist_log_rat -1.32417    0.02307  -57.40   &lt;2e-16 ***
+## rta_rat       0.88305    0.05566   15.87   &lt;2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+##
+## Residual standard error: 2.77 on 16710 degrees of freedom
+## Multiple R-squared:  0.2537, Adjusted R-squared:  0.2536
+## F-statistic:  2840 on 2 and 16710 DF,  p-value: &lt; 2.2e-16</code></pre>
+<p>In addition to robust standard errors as in the previous examples, in the case of <code>tetrads</code> you can also be interested in computing multiway variance-covariance, an it can be done by adding <code>multiway = T</code> to the arguments:</p>
+<pre class="r"><code>fit8 &lt;- tetrads(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = "rta",
+  code_origin = "iso_o",
+  code_destination = "iso_d",
+  filter_origin = "CHN",
+  filter_destination = "USA",
+  multiway = TRUE,
+  data = gravity_no_zeros
+)
+
+summary(fit8)</code></pre>
+<pre><code>##     Estimate         Std. Error        t value            Pr(&gt;|t|)
+##  Min.   :-1.3242   Min.   :0.1075   Min.   :-12.3140   Min.   :0.000e+00
+##  1st Qu.:-0.8619   1st Qu.:0.1204   1st Qu.: -7.6563   1st Qu.:1.420e-05
+##  Median :-0.3997   Median :0.1333   Median : -2.9986   Median :2.841e-05
+##  Mean   :-0.2803   Mean   :0.1506   Mean   : -3.7085   Mean   :9.148e-04
+##  3rd Qu.: 0.2417   3rd Qu.:0.1721   3rd Qu.:  0.5942   3rd Qu.:1.372e-03
+##  Max.   : 0.8830   Max.   :0.2109   Max.   :  4.1870   Max.   :2.716e-03</code></pre>
+</div>
+</div>
+<div id="references" class="section level1 unnumbered">
+<h1 id="references" class="unnumbered">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-Baier2010" class="csl-entry">
+Baier, S. L., and J. H. Bergstrand. 2010. <em>The Gravity Model in International Trade: Advances and Applications</em>. Edited by Peter A. G. van Bergeijk and StevenEditors Brakman. Cambridge University Press. <a href="https://doi.org/10.1017/CBO9780511762109">https://doi.org/10.1017/CBO9780511762109</a>.
+</div>
+<div id="ref-Baier2009" class="csl-entry">
+Baier, Scott L., and Jeffrey H. Bergstrand. 2009. <span>“Bonus Vetus OLS: A Simple Method for Approximating International Trade-Cost Effects Using the Gravity Equation.”</span> <em>Journal of International Economics</em> 77 (1): 77–85. <a href="https://doi.org/10.1016/j.jinteco.2008.10.004">https://doi.org/10.1016/j.jinteco.2008.10.004</a>.
+</div>
+<div id="ref-Head2014" class="csl-entry">
+Head, Keith, and Thierry Mayer. 2014. <span>“Chapter 3 - Gravity Equations: Workhorse,toolkit, and Cookbook.”</span> In <em>Handbook of International Economics</em>, edited by Gita Gopinath, Elhanan Helpman, and Kenneth Rogoff, vol. 4. Handbook of International Economics. Elsevier. <a href="https://doi.org/10.1016/B978-0-444-54314-1.00003-3">https://doi.org/10.1016/B978-0-444-54314-1.00003-3</a>.
+</div>
+<div id="ref-Head2010" class="csl-entry">
+Head, Keith, Thierry Mayer, and John Ries. 2010. <span>“The Erosion of Colonial Trade Linkages after Independence.”</span> <em>Journal of International Economics</em> 81 (1): 1–14. <a href="https://doi.org/10.1016/j.jinteco.2010.01.002">https://doi.org/10.1016/j.jinteco.2010.01.002</a>.
+</div>
+<div id="ref-Santos2006" class="csl-entry">
+Silva, J. M. C. Santos, and Silvana Tenreyro. 2006. <span>“The Log of Gravity.”</span> <em>The Review of Economics and Statistics</em> 88 (4): 641–58. <a href="https://doi.org/10.1162/rest.88.4.641">https://doi.org/10.1162/rest.88.4.641</a>.
+</div>
+<div id="ref-WoelwerBressleinBurgard2018" class="csl-entry">
+Wölwer, Anna-Lena, Martin Breßlein, and Jan Pablo Burgard. 2018. <span>“Gravity Models in r.”</span> <em>Austrian Journal of Statistics</em> 47 (4): 16–35. <a href="https://doi.org/10.17713/ajs.v47i4.688">https://doi.org/10.17713/ajs.v47i4.688</a>.
+</div>
+</div>
+</div>
+        </div>
+        <footer><p id="last-updated">Loading...</p>
+</footer><script src="../js/footer.js"></script><script src="../js/theme.js"></script><script src="../js/search.js"></script><script src="../js/fontsize.js"></script></div>
+</div>
+</div>
+</body></html>
+

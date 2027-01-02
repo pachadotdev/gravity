@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>log_distance • gravity</title><link rel="stylesheet" href="../menu.css"><link rel="stylesheet" href="../content.css"><!-- MathJax Configuration --><script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true,
+        processEnvironments: true,
+        packages: {'[+]': ['ams', 'newcommand', 'configmacros']}
+      },
+      options: {
+        ignoreHtmlClass: 'tex2jax_ignore',
+        processHtmlClass: 'tex2jax_process'
+      }
+    };
+  </script><script id="MathJax-script" async src="../js/tex-svg.js"></script></head><body>
+<div class="main-container">
+<div id="menu">
+  <div>
+    <h1 style="text-align:center;">gravity Documentation</h1>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="search-box" placeholder="Search..."></div>
+
+  <div class="search-container">
+    <button id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">Toggle theme</button>
+    <button id="font-decrease" title="Decrease font size" aria-label="Decrease font size">A-</button>
+    <button id="font-increase" title="Increase font size" aria-label="Increase font size">A+</button>
+  </div>
+
+  <div class="submenu">
+    <label style="border-bottom: 0;"><a style="padding-left: 0;" href="../index.html">Home 🏠</a></label>
+  </div>
+
+
+  <div class="submenu">
+    <label>Functions</label>
+    <a href="../reference/bvu.html">bvu</a>
+    <a href="../reference/bvw.html">bvw</a>
+    <a href="../reference/ddm.html">ddm</a>
+    <a href="../reference/discard_unusable.html">discard_unusable</a>
+    <a href="../reference/ek_tobit.html">ek_tobit</a>
+    <a href="../reference/et_tobit.html">et_tobit</a>
+    <a href="../reference/fixed_effects.html">fixed_effects</a>
+    <a href="../reference/gpml.html">gpml</a>
+    <a href="../reference/hm_summary.html">hm_summary</a>
+    <a href="../reference/log_distance.html">log_distance</a>
+    <a href="../reference/nbpml.html">nbpml</a>
+    <a href="../reference/nls.html">nls</a>
+    <a href="../reference/ols.html">ols</a>
+    <a href="../reference/ppml.html">ppml</a>
+    <a href="../reference/sils.html">sils</a>
+    <a href="../reference/tetrads.html">tetrads</a>
+    <a href="../reference/tobit.html">tobit</a>
+  </div>
+
+  <div class="submenu">
+    <label>Vignettes</label>
+    <a href="../vignettes/crash-course-on-gravity-models.html">A crash course on gravity models</a>
+    <a href="../vignettes/creating-gravity-datasets.html">Creating gravity datasets</a>
+  </div>
+
+  <div class="submenu">
+    <label>News</label>
+    <a href="../news/index.html">Changelog</a>
+  </div>
+</div>
+<div id="content">
+<div class="content-wrapper">
+        <div class="content-main">
+
+<table style="width: 100%;"><tr><td>log_distance {gravity}</td><td style="text-align: right;">R Documentation</td></tr></table><h2>Apply logarithm to distance column</h2>
+
+<h3>Description</h3>
+
+<p><code>log_distance</code> creates a new <code>dist_log</code>
+column in log scale by taking the original distance column in the data
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class="language-R">log_distance(data, distance)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role="presentation"><tr><td><code id="data">data</code></td>
+<td>
+(Type: data.frame) the dataset to be used.
+</td></tr><tr><td><code id="distance">distance</code></td>
+<td>
+The distance column
+</td></tr></table><h3>Value</h3>
+
+<p>The function returns the summary of the estimated gravity model as an
+<code>lm</code>-object.
+</p>
+
+
+<h3>See Also</h3>
+
+<p><code>lm</code>, <code>coeftest</code>,
+<code>vcovHC</code>
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class="language-R">log_distance(gravity_zeros, "distw")
+</code></pre>
+
+
+</div>
+        </div>
+        <footer><p id="last-updated">Loading...</p>
+</footer><script src="../js/footer.js"></script><script src="../js/theme.js"></script><script src="../js/search.js"></script><script src="../js/fontsize.js"></script></div>
+</div>
+
+</body></html>
+

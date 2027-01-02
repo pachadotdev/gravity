@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Creating gravity datasets • gravity</title><link rel="stylesheet" href="../menu.css"><link rel="stylesheet" href="../content.css"><!-- MathJax Configuration --><script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true,
+        processEnvironments: true,
+        packages: {'[+]': ['ams', 'newcommand', 'configmacros']}
+      },
+      options: {
+        ignoreHtmlClass: 'tex2jax_ignore',
+        processHtmlClass: 'tex2jax_process'
+      }
+    };
+  </script><script id="MathJax-script" async src="../js/tex-svg.js"></script></head><body>
+<div class="main-container">
+<div id="menu">
+  <div>
+    <h1 style="text-align:center;">gravity Documentation</h1>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="search-box" placeholder="Search..."></div>
+
+  <div class="search-container">
+    <button id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">Toggle theme</button>
+    <button id="font-decrease" title="Decrease font size" aria-label="Decrease font size">A-</button>
+    <button id="font-increase" title="Increase font size" aria-label="Increase font size">A+</button>
+  </div>
+
+  <div class="submenu">
+    <label style="border-bottom: 0;"><a style="padding-left: 0;" href="../index.html">Home 🏠</a></label>
+  </div>
+
+  <div class="submenu">
+    <label>On this page</label>
+    <a href="#description" class="toc-level-1">Description</a>
+    <a href="#details" class="toc-level-1">Details</a>
+    <a href="#references" class="toc-level-1">References</a>
+  </div>
+
+</div>
+<div id="content">
+<div class="content-wrapper">
+        <div class="content-main">
+          <h1>Creating gravity datasets</h1>
+
+
+
+<div id="description" class="section level1">
+<h1 id="description">Description</h1>
+<p>Gravity dataset with zero trade flows is an edited version of the full gravity dataset that is used in <span class="citation">Head et al. (2010)</span>.</p>
+<p>Dataset <code>gravity_no_zeros</code> corresponds to the dataset without zero trade flows, <code>gravity_zeros</code>, on the other hand, includes zero trade flows.</p>
+</div>
+<div id="details" class="section level1">
+<h1 id="details">Details</h1>
+<p>In order to have a dataset suited for all functions, a cross-sectional dataset is chosen. All incomplete rows and observations with missing trade flows are therefore excluded from the dataset.</p>
+<p>As some of the functions in the package are capable of handling zero values in trade flows and some are not, two datasets, <code>gravity_zeros</code> and <code>gravity_no_zeros</code>, are provided.</p>
+<p>The original dataset was downloaded from SciencesPo but the original link is not available anymore. It was edited in the following way:</p>
+<pre class="r"><code># 1: Import and read the dataset
+
+# As of 2022-09-25 the original link from Sciences Po is broken
+# I kept the zip on GitHub back in 2017, fortunately
+# url &lt;- "http://econ.sciences-po.fr/sites/default/files/file/tmayer/data/col_regfile09.zip"
+url &lt;- "https://github.com/pachadotdev/gravity/blob/master/vignettes/col_regfile09.zip?raw=true"
+zip &lt;- "col_regfile09.zip"
+
+if (!file.exists(zip)) {
+  try(download.file(url, zip))
+}
+try(system("7z e -aos col_regfile09.zip"))
+
+library(haven)
+col_regfile09 &lt;- read_dta("col_regfile09.dta")
+
+# 2: Isolation of one year
+
+library(dplyr)
+data06 &lt;- col_regfile09 %&gt;%
+  filter(year == 2006)
+
+# 3: Choosing variables
+
+data06 &lt;- data06 %&gt;%
+  select(iso_o, iso_d, distw, gdp_o, gdp_d, rta, flow, contig, comlang_off, comcur)
+
+# 4: Isolation of complete cases
+
+library(tidyr)
+gravity_zeros &lt;- data06 %&gt;%
+  drop_na()
+
+# 5: Exclusion of trade flows equal to 0
+
+gravity_no_zeros &lt;- gravity_zeros %&gt;%
+  filter(flow &gt; 0)
+
+# 6: Export the data
+
+save(gravity_zeros, file = "gravity_zeros.rdata", compress = "xz")
+save(gravity_no_zeros, file = "gravity_no_zeros.rdata", compress = "xz")</code></pre>
+</div>
+<div id="references" class="section level1 unnumbered">
+<h1 id="references" class="unnumbered">References</h1>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-Head2010" class="csl-entry">
+Head, Keith, Thierry Mayer, and John Ries. 2010. <span>“The Erosion of Colonial Trade Linkages after Independence.”</span> <em>Journal of International Economics</em> 81 (1): 1–14. <a href="https://doi.org/10.1016/j.jinteco.2010.01.002">https://doi.org/10.1016/j.jinteco.2010.01.002</a>.
+</div>
+</div>
+</div>
+        </div>
+        <footer><p id="last-updated">Loading...</p>
+</footer><script src="../js/footer.js"></script><script src="../js/theme.js"></script><script src="../js/search.js"></script><script src="../js/fontsize.js"></script></div>
+</div>
+</div>
+</body></html>
+

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>nbpml • gravity</title><link rel="stylesheet" href="../menu.css"><link rel="stylesheet" href="../content.css"><!-- MathJax Configuration --><script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true,
+        processEnvironments: true,
+        packages: {'[+]': ['ams', 'newcommand', 'configmacros']}
+      },
+      options: {
+        ignoreHtmlClass: 'tex2jax_ignore',
+        processHtmlClass: 'tex2jax_process'
+      }
+    };
+  </script><script id="MathJax-script" async src="../js/tex-svg.js"></script></head><body>
+<div class="main-container">
+<div id="menu">
+  <div>
+    <h1 style="text-align:center;">gravity Documentation</h1>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="search-box" placeholder="Search..."></div>
+
+  <div class="search-container">
+    <button id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">Toggle theme</button>
+    <button id="font-decrease" title="Decrease font size" aria-label="Decrease font size">A-</button>
+    <button id="font-increase" title="Increase font size" aria-label="Increase font size">A+</button>
+  </div>
+
+  <div class="submenu">
+    <label style="border-bottom: 0;"><a style="padding-left: 0;" href="../index.html">Home 🏠</a></label>
+  </div>
+
+
+  <div class="submenu">
+    <label>Functions</label>
+    <a href="../reference/bvu.html">bvu</a>
+    <a href="../reference/bvw.html">bvw</a>
+    <a href="../reference/ddm.html">ddm</a>
+    <a href="../reference/discard_unusable.html">discard_unusable</a>
+    <a href="../reference/ek_tobit.html">ek_tobit</a>
+    <a href="../reference/et_tobit.html">et_tobit</a>
+    <a href="../reference/fixed_effects.html">fixed_effects</a>
+    <a href="../reference/gpml.html">gpml</a>
+    <a href="../reference/hm_summary.html">hm_summary</a>
+    <a href="../reference/log_distance.html">log_distance</a>
+    <a href="../reference/nbpml.html">nbpml</a>
+    <a href="../reference/nls.html">nls</a>
+    <a href="../reference/ols.html">ols</a>
+    <a href="../reference/ppml.html">ppml</a>
+    <a href="../reference/sils.html">sils</a>
+    <a href="../reference/tetrads.html">tetrads</a>
+    <a href="../reference/tobit.html">tobit</a>
+  </div>
+
+  <div class="submenu">
+    <label>Vignettes</label>
+    <a href="../vignettes/crash-course-on-gravity-models.html">A crash course on gravity models</a>
+    <a href="../vignettes/creating-gravity-datasets.html">Creating gravity datasets</a>
+  </div>
+
+  <div class="submenu">
+    <label>News</label>
+    <a href="../news/index.html">Changelog</a>
+  </div>
+</div>
+<div id="content">
+<div class="content-wrapper">
+        <div class="content-main">
+
+<table style="width: 100%;"><tr><td>nbpml {gravity}</td><td style="text-align: right;">R Documentation</td></tr></table><h2>Negative Binomial Pseudo Maximum Likelihood (NBPML)</h2>
+
+<h3>Description</h3>
+
+<p><code>nbpml</code> estimates gravity models in their
+multiplicative form via Negative Binomial Pseudo Maximum Likelihood.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class="language-R">nbpml(
+  dependent_variable,
+  distance,
+  additional_regressors = NULL,
+  robust = FALSE,
+  data,
+  ...
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role="presentation"><tr><td><code id="dependent_variable">dependent_variable</code></td>
+<td>
+(Type: character) name of the dependent variable. This variable is logged and then used as
+the dependent variable in the estimation.
+</td></tr><tr><td><code id="distance">distance</code></td>
+<td>
+(Type: character) name of the distance variable that should be taken as the key independent variable
+in the estimation. The distance is logged automatically when the function is executed.
+</td></tr><tr><td><code id="additional_regressors">additional_regressors</code></td>
+<td>
+(Type: character) names of the additional regressors to include in the model (e.g. a dummy
+variable to indicate contiguity). Unilateral metric variables such as GDPs can be added but those variables have to be
+logged first. Interaction terms can be added.
+
+<p>Write this argument as <code>c(contiguity, common currency, ...)</code>. By default this is set to <code>NULL</code>.
+</p></td></tr><tr><td><code id="robust">robust</code></td>
+<td>
+(Type: logical) whether robust fitting should be used. By default this is set to <code>FALSE</code>.
+</td></tr><tr><td><code id="data">data</code></td>
+<td>
+(Type: data.frame) the dataset to be used.
+</td></tr><tr><td><code id="...">...</code></td>
+<td>
+Additional arguments to be passed to the function.
+</td></tr></table><h3>Details</h3>
+
+<p><code>nbpml</code> is an estimation method for gravity models
+belonging to generalized linear models. It is estimated via <code>glm.nb</code>
+using the negative binomial distribution and a log-link.
+</p>
+<p>For similar functions, utilizing the multiplicative form via the log-link,
+but different distributions, see <code>nbpml</code>, <code>gpml</code>,
+and <code>nls</code>.
+</p>
+<p><code>gpml</code> estimation can be used for both, cross-sectional as well as
+panel data, but its up to the user to ensure that the functions can be applied
+to panel data.
+</p>
+<p>Depending on the panel dataset and the variables -
+specifically the type of fixed effects -
+included in the model, it may easily occur that the model is not computable.
+</p>
+<p>Also, note that by including bilateral fixed effects such as country-pair
+effects, the coefficients of time-invariant observables such as distance
+can no longer be estimated.
+</p>
+<p>Depending on the specific model, the code of the
+respective function may has to be changed in order to exclude the distance
+variable from the estimation.
+</p>
+<p>At the very least, the user should take special
+care with respect to the meaning of the estimated coefficients and variances
+as well as the decision about which effects to include in the estimation.
+When using panel data, the parameter and variance estimation of the models
+may have to be changed accordingly.
+</p>
+<p>For a comprehensive overview of gravity models for panel data
+see \insertCiteEgger2003;textualgravity, \insertCiteGomez-Herrera2013;textualgravity and
+\insertCiteHead2010;textualgravity.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The function returns the summary of the estimated gravity model similar to a
+<code>glm</code>-object.
+</p>
+
+
+<h3>See Also</h3>
+
+<p><code>glm.nb</code>, <code>coeftest</code>,
+<code>vcovHC</code>
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class="language-R"># Example for CRAN checks:
+# Executable in &lt; 5 sec
+
+data("gravity_no_zeros")
+
+# Choose 3 countries for testing
+countries_chosen &lt;- c("AUS", "GBR", "CAN")
+grav_small &lt;- subset(gravity_no_zeros, iso_o %in% countries_chosen)
+
+fit &lt;- nbpml(
+  dependent_variable = "flow",
+  distance = "distw",
+  additional_regressors = c("rta", "iso_o", "iso_d"),
+  data = grav_small
+)
+</code></pre>
+
+
+</div>
+        </div>
+        <footer><p id="last-updated">Loading...</p>
+</footer><script src="../js/footer.js"></script><script src="../js/theme.js"></script><script src="../js/search.js"></script><script src="../js/fontsize.js"></script></div>
+</div>
+
+</body></html>
+

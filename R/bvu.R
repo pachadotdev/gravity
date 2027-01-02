@@ -112,7 +112,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 bvu <- function(dependent_variable,
                 distance,
                 additional_regressors = NULL,

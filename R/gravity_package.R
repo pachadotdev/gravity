@@ -10,9 +10,11 @@
 #' @importFrom utils globalVariables
 #' @importFrom Rdpack reprompt
 #' @name gravity-exports
+#' @aliases gravity-exports
 #' @keywords internal
+NULL
 
-globalVariables(c(".SD", ":=", "dist_log", "y_log", "theta_i", "theta_j",
+utils::globalVariables(c(".SD", ":=", "dist_log", "y_log", "theta_i", "theta_j",
                   "P_i", "P_j", "t_ij", "y_log_ek", "dist_log_mr", "dm1",
                   "dm2", "exportmin", "flows_ek1", "flows_ek2", "inc_world",
                   "m1", "m2", "mean_dist_log_1", "mean_dist_log_2", "mr1",

@@ -48,7 +48,6 @@
 #' @return Summary \code{lm} object.
 #'
 #' @export
-
 hm_summary <- function(model, robust = FALSE, ...) {
   # Check -------------------------------------------------------------------
   qr_lm <- function(x, ...) {

@@ -17,7 +17,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 log_distance <- function(data, distance) {
   data <- data.table::copy(data)
   data$dist_log <- log(data[[distance]])

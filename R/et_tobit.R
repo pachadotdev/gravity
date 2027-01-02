@@ -128,7 +128,6 @@
 #' @seealso \code{\link[censReg]{censReg}}, \code{\link[gravity]{et_tobit}}
 #'
 #' @export
-
 et_tobit <- function(dependent_variable,
                      distance,
                      additional_regressors = NULL,

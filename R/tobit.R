@@ -133,7 +133,6 @@
 #' @seealso \code{\link[censReg]{censReg}}
 #'
 #' @export
-
 tobit <- function(dependent_variable,
                   distance,
                   additional_regressors = NULL,

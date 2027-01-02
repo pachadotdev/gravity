@@ -129,7 +129,6 @@
 #' @seealso \code{\link[stats]{lm}}, \code{\link[lmtest]{coeftest}},
 #'
 #' @export
-
 tetrads <- function(dependent_variable,
                     distance,
                     additional_regressors = NULL,

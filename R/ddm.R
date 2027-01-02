@@ -106,7 +106,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 ddm <- function(dependent_variable,
                 distance,
                 additional_regressors = NULL,

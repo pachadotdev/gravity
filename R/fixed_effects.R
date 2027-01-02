@@ -137,7 +137,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 fixed_effects <- function(dependent_variable,
                           distance,
                           additional_regressors = NULL,

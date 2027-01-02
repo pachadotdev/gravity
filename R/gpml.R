@@ -117,7 +117,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 gpml <- function(dependent_variable,
                  distance,
                  additional_regressors = NULL,

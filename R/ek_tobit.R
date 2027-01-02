@@ -117,7 +117,6 @@
 #' @seealso \code{\link[survival]{Surv}}, \code{\link[survival]{survreg}}, \code{\link[gravity]{tobit}}
 #'
 #' @export
-
 ek_tobit <- function(dependent_variable,
                      distance,
                      additional_regressors = NULL,

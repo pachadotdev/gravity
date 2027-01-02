@@ -151,7 +151,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 ols <- function(dependent_variable,
                 distance,
                 additional_regressors = NULL,

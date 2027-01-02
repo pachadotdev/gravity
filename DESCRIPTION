@@ -31,7 +31,7 @@ Authors@R: c(
   )
 Description: A wrapper of different standard estimation methods for gravity models. 
   This package provides estimation methods for log-log models and multiplicative models.
-URL: http://pacha.dev/gravity/
+URL: https://pacha.dev/gravity/
 BugReports: https://github.com/pachadotdev/gravity/issues/
 Imports: 
     lmtest,
@@ -46,11 +46,11 @@ Imports:
     Rdpack,
     utils
 RdMacros: Rdpack
-Depends: R(>= 3.4.0)
+Depends: 
+    R (>= 3.5)
 License: Apache License (>= 2)
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.2
 Suggests: litedown (>= 1.0),
   rbibutils,
   tinytest

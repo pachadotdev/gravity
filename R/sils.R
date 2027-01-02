@@ -128,7 +128,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-#'
 sils <- function(dependent_variable,
                  distance,
                  additional_regressors = NULL,

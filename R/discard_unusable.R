@@ -23,7 +23,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 discard_unusable <- function(data, columns) {
   keep <- rep(TRUE, nrow(data))
   for (column in columns) {

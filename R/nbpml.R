@@ -114,7 +114,6 @@
 #' \code{\link[sandwich]{vcovHC}}
 #'
 #' @export
-
 nbpml <- function(dependent_variable,
                   distance,
                   additional_regressors = NULL,

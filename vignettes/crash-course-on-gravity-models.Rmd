@@ -128,7 +128,7 @@ fit <- ddm(
 summary(fit)
 ```
 
-The package returns lm or glm objects instead of summaries. Doing that allows to use our functions in conjunction with broom or other packages.
+The package returns lm or glm objects instead of summaries.
 
 ## Bonus Vetus
 

@@ -1,12 +1,11 @@
 # DDM returns a valid output
 # Example for CRAN checks:
 # Executable in < 5 sec
-library(dplyr)
 data("gravity_no_zeros")
 
 # Choose 5 countries for testing
 countries_chosen <- c("AUS", "CHN", "GBR", "BRA", "CAN")
-grav_small <- filter(gravity_no_zeros, iso_o %in% countries_chosen)
+grav_small <- gravity_no_zeros[gravity_no_zeros$iso_o %in% countries_chosen, , drop = FALSE]
 
 fit <- ddm(
   dependent_variable = "flow",
